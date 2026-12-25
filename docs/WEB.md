@@ -22,7 +22,7 @@ React 19 and plain CSS, without router, state or UI library. The same build runs
 
 - **Page:** replace the content of its file in `src/views`. It gets `{ route }`, starts with `<ViewHeader title actions>` and puts its content in `<div className="page">`. New pages also need a name in `lib/router.ts`.
 - **Overlay:** open it with `openOverlay('project_share', { id })`. Props are typed in `lib/overlays.ts`, components are registered in `views/index.tsx` and get `onClose`.
-- **Dialogs with a link:** `TaskDetail` (`?task=<id>`) and `Settings` (`?settings=<page>`) live in the query of the URL: `setQuery({ task: id })`.
+- **Dialogs with a link:** `TaskDetail` (`?task=<id>`), `Settings` (`?settings=<page>`) and the GitHub issue (`?issue=<owner>/<name>/<number>`) live in the query of the URL: `setQuery({ task: id })`.
 - **Pages without a session** (`/public/<token>`) must not use hooks that read the store.
 - **Quick Add window:** `/quick-add` (`?ramble=1`) shows the `quick_add` overlay alone in the frameless window of the desktop shell. `onClose` waits there until the queue is in IndexedDB and then closes the window. The header of the dialog and the strip above it must stay free of other content.
 

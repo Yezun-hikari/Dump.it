@@ -33,14 +33,14 @@ The section **GitHub** in the sidebar contains:
 
 | Entry | Shows |
 |---|---|
-| Assigned | issues assigned to you |
+| Assigned to me | issues assigned to you |
 | Mentioned | issues that mention you |
-| Created | issues you opened |
+| Created by me | issues you opened |
 | Pull requests | pull requests you take part in or are asked to review |
 | Unread | your unread GitHub notifications about issues and pull requests |
 | Repositories | the issues or pull requests of one repository. Choose up to 30 under **Settings → GitHub** |
 
-The number next to **Unread** is the only notice: Dump.it sends no push messages or e-mails for GitHub. Opening an entry from this list marks it as read on GitHub too.
+The number next to **Unread** is the only notice: Dump.it sends no push messages or e-mails for GitHub notifications. Opening an entry from this list marks it as read on GitHub too.
 
 ## Work on issues
 
@@ -57,7 +57,7 @@ Images appear as links, and HTML in a text is not rendered.
 
 ## Issues as tasks
 
-**Add as task** creates a task that is linked to the issue. When the issue is closed, for whatever reason, the task is completed. Dump.it checks this every five minutes. The other way round nothing happens: completing the task leaves the issue open.
+**Add as task** creates a task that is linked to the issue. When the issue is closed, for whatever reason, the task is completed. Dump.it checks this every five minutes. The other way round nothing happens: completing the task leaves the issue open. If the task is in a shared project, the others are told as usual that it was completed.
 
 ## Disconnect
 
