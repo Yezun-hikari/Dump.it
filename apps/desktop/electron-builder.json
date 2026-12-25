@@ -13,11 +13,11 @@
     "enableNodeOptionsEnvironmentVariable": false,
     "onlyLoadAppFromAsar": true
   },
-  "win": { "target": ["nsis", "zip"], "icon": "assets/icon.ico", "artifactName": "Dump.it-${version}-portable.${ext}" },
+  "win": { "target": ["nsis", "zip"], "icon": "assets/icon.ico", "artifactName": "Dump.it-portable.${ext}" },
   "nsis": {
     "oneClick": true,
     "perMachine": false,
     "include": "assets/installer.nsh",
-    "artifactName": "Dump.it-Setup-${version}.${ext}"
+    "artifactName": "Dump.it-Setup.${ext}"
   }
 }

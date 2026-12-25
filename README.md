@@ -1,65 +1,115 @@
+<div align="center">
+
+<img src="docs/images/logo.svg" width="88" alt="">
+
 # Dump.it
 
-Eine To-do-App mit eigenem Server. Dump.it läuft als Webseite, unter Windows und auf Android. Alle Daten liegen in einem Docker-Container auf deinem Rechner oder Server. Der Funktionsumfang orientiert sich an Todoist, das Projekt hat mit Todoist oder Doist aber nichts zu tun.
+**The to-do app that belongs to you.**
 
-## Schnellstart
+Tasks, projects and teams on your own server. In the browser, on Windows and on Android.
 
-Du brauchst Docker mit Compose auf einem 64-Bit-System (x86 oder ARM, zum Beispiel ein Raspberry Pi 4 mit 64-Bit-System).
+[![CI](https://github.com/Yezun-hikari/Dump.it/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yezun-hikari/Dump.it/actions/workflows/ci.yml) [![Latest version](https://img.shields.io/github/v/release/Yezun-hikari/Dump.it?label=version&color=017c59)](https://github.com/Yezun-hikari/Dump.it/releases/latest)
 
-1. Dateien holen:
+<a href="https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-Setup.exe"><img src="docs/images/download-windows.svg" height="56" alt="Download Dump.it for Windows"></a> <a href="https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it.apk"><img src="docs/images/download-android.svg" height="56" alt="Download Dump.it for Android"></a> <a href="https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-portable.zip"><img src="docs/images/download-portable.svg" height="56" alt="Download the portable Windows version"></a> <a href="#quick-start"><img src="docs/images/download-server.svg" height="56" alt="Quick start for the server"></a>
+
+The buttons always download the latest version. The apps need a Dump.it server, see [Quick start](#quick-start).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/board-dark.png">
+  <img src="docs/images/board.png" alt="Project as a board with the columns Ideas, In progress, Review and Ready to launch">
+</picture>
+
+</div>
+
+All data stays in a Docker container on your computer or server. There are no paid plans, everybody gets every feature. The feature set is modelled on Todoist, but the project is not affiliated with Todoist or Doist. The interface is available in English and German.
+
+## A closer look
+
+### Type instead of click
+
+Dump.it recognises date, project, label and priority as you type, in English and German: `Take out the bins every Tuesday 7pm #Home p2`.
+
+<img src="docs/images/quick.png" alt="Quick add with recognised date, project, label and priority">
+
+### Your week at a glance
+
+Tasks with a time and duration appear in the calendar, where you can drag them around. Subscribed iCal calendars are shown next to them.
+
+<img src="docs/images/calendar.png" alt="Week view of the calendar with tasks as time blocks">
+
+### Work together
+
+Share projects, assign tasks, and comment with files and voice messages.
+
+<img src="docs/images/detail.png" alt="Task with sub-tasks, comments and an assignee">
+
+### On the go
+
+The Android app has widgets, sends reminders without Google services and keeps working offline.
+
+<p align="center">
+  <img src="docs/images/phone.png" width="270" alt="Today view on a phone">
+  &nbsp;&nbsp;
+  <img src="docs/images/phone-dark.png" width="270" alt="Project on a phone in the dark theme">
+</p>
+
+## Quick start
+
+You need Docker with Compose on a 64-bit system (x86 or ARM, for example a Raspberry Pi 4 with a 64-bit OS).
+
+1. Get the files:
    ```sh
    git clone https://github.com/Yezun-hikari/Dump.it.git
    cd Dump.it
    ```
-2. Starten:
+2. Start the server:
    ```sh
    docker compose up -d
    ```
-3. `http://localhost:8080` öffnen und ein Konto anlegen. Das erste Konto verwaltet den Server. Weitere Personen brauchen danach eine Einladung.
+3. Open `http://localhost:8080` and create an account. The first account manages the server. Everybody else needs an invitation after that.
 
-Compose lädt das fertige Image. Ist es nicht erreichbar, wird es aus dem Quellcode gebaut, das dauert beim ersten Mal ein paar Minuten.
+Compose pulls the published image. If it is not available, the image is built from source, which takes a few minutes the first time.
 
-Lege das erste Konto gleich nach dem Start an: Bis dahin kann das jeder, der den Server erreicht.
+Create the first account right after starting: until then, anyone who can reach the server can do it.
 
-HTTPS, E-Mail, KI, Backup und Updates stehen in [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md).
+HTTPS, e-mail, AI, backups and updates are covered in [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md) (in German).
 
-## Funktionen
+## Features
 
-- **Aufgaben:** Unteraufgaben, Beschreibung, Prioritäten, Labels, Kommentare mit Dateien, Fälligkeit, Deadline, Dauer, Wiederholungen, Erinnerungen
-- **Schnelleingabe:** Datum, Projekt, Label und Priorität direkt im Text, zum Beispiel `Müll rausbringen jeden Dienstag 19 Uhr #Haushalt p2`, auf Deutsch und Englisch
-- **Ansichten:** Eingang, Heute, Demnächst, Projekte mit Abschnitten als Liste, Board, Tabelle oder Kalender, eigene Filter mit Abfragesprache, Suche
-- **Zusammenarbeit:** geteilte Projekte, Teams mit Ordnern und Rollen, Zuweisungen, Benachrichtigungen, Aktivitätsverlauf
-- **Auswertung:** Tages- und Wochenziele, Karma
-- **Offline:** Änderungen gehen auch ohne Verbindung und werden später abgeglichen
-- **Import und Export:** Todoist-Backup oder CSV einlesen, eigene Daten als JSON oder CSV ausgeben, Vorlagen
-- **Kalender:** Aufgaben als iCal-Feed abonnieren, fremde iCal-Kalender einblenden
-- **Schnittstellen:** REST-API, Webhooks, MCP
-- **Konto:** Zwei-Faktor-Anmeldung, Übersicht der angemeldeten Geräte
-- **Optional:** Ortssuche für Erinnerungen, Aufgaben per E-Mail, Filter und Aufgaben per KI (auch lokal mit Ollama)
+- **Tasks:** sub-tasks, descriptions, priorities, labels, comments with files, due dates, deadlines, durations, recurring dates, reminders
+- **Views:** Inbox, Today, Upcoming, projects with sections as list, board, table or calendar, custom filters with a query language, search
+- **Collaboration:** shared projects, teams with folders and roles, assignments, notifications, activity log
+- **Productivity:** daily and weekly goals, karma
+- **Offline:** changes work without a connection and are synchronised later
+- **Import and export:** read a Todoist backup or CSV, export your data as JSON or CSV, templates
+- **Calendar:** subscribe to your tasks as an iCal feed, show other iCal calendars
+- **Interfaces:** REST API, webhooks, MCP
+- **Account:** two-factor authentication, overview of signed-in devices
+- **Optional:** place search for reminders, tasks by e-mail, filters and tasks with AI (also locally with Ollama)
 
-Bezahlstufen gibt es nicht, alle Funktionen sind für alle da.
+### Not included
 
-### Nicht enthalten
-
-- Direkte Anbindung an Google Kalender und Outlook. Ersatz ist iCal, das nur in eine Richtung überträgt.
-- Add-ons für Slack, Teams, Gmail oder Zapier. Dafür gibt es API, Webhooks und MCP.
-- Anmeldung mit Google oder Apple
-- Apps für iOS, macOS und Wear OS. Auf diesen Geräten bleibt die Webseite, außer auf der Uhr.
-- Erweiterungen für die Oberfläche und eine Browser-Erweiterung
+- Direct connection to Google Calendar and Outlook. iCal replaces it, but only transfers in one direction.
+- Add-ons for Slack, Teams, Gmail or Zapier. Use the API, webhooks and MCP instead.
+- Sign-in with Google or Apple
+- Apps for iOS, macOS and Wear OS. iOS and macOS can use the website.
+- Interface extensions and a browser extension
 
 ## Apps
 
-Die Apps hängen an den [Releases](https://github.com/Yezun-hikari/Dump.it/releases). Beim ersten Start gibst du die Adresse deines Servers ein.
+Enter the address of your server when you start an app for the first time. Older versions are listed under [Releases](https://github.com/Yezun-hikari/Dump.it/releases).
 
-- **Web:** im Browser öffnen. Über HTTPS lässt sich die Seite als App installieren.
-- **Windows:** `Dump.it-Setup-….exe` ausführen oder die ZIP-Datei entpacken, dann ohne Installation. Beides ist nicht signiert, deshalb warnt Windows SmartScreen: „Weitere Informationen“, dann „Trotzdem ausführen“.
-- **Android** (ab 8.0): APK herunterladen und die Installation aus dieser Quelle erlauben. Heißt die Datei `…-debug.apk`, ist sie nur mit einem Testschlüssel signiert. Der wechselt mit jedem Release, vor einem Update musst du die App dann deinstallieren.
+| Platform | Download | Note |
+|---|---|---|
+| Web | Open the address of your server in a browser | Over HTTPS the page can be installed as an app. |
+| Windows | [Installer](https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-Setup.exe) or [ZIP without installation](https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-portable.zip) | Not signed, so SmartScreen shows a warning: choose “More info”, then “Run anyway”. |
+| Android 8.0 or later | [APK](https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it.apk) | Allow installation from this source. |
 
-`localhost` meint immer das Gerät selbst. Auf dem Handy gehört dort die Adresse des Servers hin, etwa `http://192.168.1.10:8080`. Bei `http://` gehen Passwort und Daten unverschlüsselt durchs Netz, nutze das nur im eigenen Heimnetz.
+`localhost` always means the device itself. On a phone, enter the address of the server, such as `http://192.168.1.10:8080`. With `http://`, passwords and data travel unencrypted, so use it only in your home network.
 
-## Entwicklung
+## Development
 
-Voraussetzung ist Node 26.
+You need Node 26.
 
 ```sh
 npm ci
@@ -68,24 +118,26 @@ npm run typecheck
 npm run build -w @dumpit/web
 ```
 
-Server mit lokalem Datenordner starten (Bash, danach läuft die gebaute Webseite unter Port 8080):
+Start the server with a local data folder (Bash; the built website then runs on port 8080):
 
 ```sh
 DATA_DIR=./data node apps/server/src/main.ts
 ```
 
-| Ordner | Inhalt |
+| Folder | Content |
 |---|---|
-| `packages/shared` | gemeinsame Logik von Server und Clients |
-| `apps/server` | API, Datenbank (SQLite), Abgleich |
-| `apps/web` | Oberfläche für alle Plattformen |
-| `apps/desktop` | Windows-App (Electron) |
-| `apps/mobile` | Android-App (Capacitor) |
+| `packages/shared` | logic shared by server and clients |
+| `apps/server` | API, database (SQLite), synchronisation |
+| `apps/web` | interface for all platforms |
+| `apps/desktop` | Windows app (Electron) |
+| `apps/mobile` | Android app (Capacitor) |
 
-Aufbau und Regeln stehen in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Structure and rules are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ### Release
 
-Version in den `package.json` von `apps/server`, `apps/desktop` und `apps/mobile` anpassen und den passenden Tag pushen, zum Beispiel `v0.1.0`. GitHub Actions baut dann das Image, die Windows-Setup-Datei und die APK.
+Set the version in the `package.json` of `apps/server`, `apps/desktop` and `apps/mobile` and push the matching tag, for example `v0.1.0`. GitHub Actions then builds the image, the Windows files and the APK.
 
-Für eine richtig signierte APK braucht das Repository die Secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` und `ANDROID_KEY_PASSWORD`. Sichere den Keystore außerhalb des Repositorys: Ohne ihn lassen sich installierte Apps nicht mehr aktualisieren.
+The files have the same names in every release, so the download links above always lead to the latest version.
+
+A properly signed APK needs the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Without them only `Dump.it-debug.apk` with a test key is built, and the APK link above leads nowhere. Keep a copy of the keystore outside the repository: without it, installed apps can no longer be updated.

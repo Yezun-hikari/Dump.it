@@ -106,17 +106,17 @@ jobs:
           export DUMPIT_KEYSTORE="$RUNNER_TEMP/release.keystore"
           echo "$KEYSTORE_BASE64" | base64 -d > "$DUMPIT_KEYSTORE"
           bash ./gradlew :app:testDebugUnitTest assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Dump.it-$GITHUB_REF_NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Dump.it.apk"
       - name: Build with a debug signature
         if: env.KEYSTORE_BASE64 == ''
         working-directory: apps/mobile/android
         run: |
           bash ./gradlew :app:testDebugUnitTest assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Dump.it-$GITHUB_REF_NAME-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Dump.it-debug.apk"
       - uses: actions/upload-artifact@v7
         with:
           name: android
-          path: Dump.it-*.apk
+          path: Dump.it*.apk
           if-no-files-found: error
 
   release:

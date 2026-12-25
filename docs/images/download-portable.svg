@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="212" height="56" viewBox="0 0 212 56" role="img" aria-label="Windows portable, ZIP, no installation">
+<rect x=".5" y=".5" width="211" height="55" rx="12" fill="#fff" stroke="#8a877f"/>
+<g transform="translate(18 16)" fill="none" stroke="#1f1e1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v4H4zM5 8v12h14V8M10 12h4"/></g>
+<g fill="#1f1e1b" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"><text x="54" y="26" font-size="16" font-weight="600">Windows portable</text><text x="54" y="43" font-size="12">ZIP, no installation</text></g>
+</svg>
