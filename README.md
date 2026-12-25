@@ -6,13 +6,13 @@
 
 **The to-do app that belongs to you.**
 
-Tasks, projects and teams on your own server. In the browser, on Windows and on Android.
+Tasks, projects and teams on your own server. In the browser, on Windows, macOS, Android and Wear OS.
 
 **[Try the demo](https://yezun.de/Dump.it/demo/)** · **[Documentation](https://yezun.de/Dump.it/)**
 
 [![CI](https://github.com/Yezun-hikari/Dump.it/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yezun-hikari/Dump.it/actions/workflows/ci.yml) [![Latest version](https://img.shields.io/github/v/release/Yezun-hikari/Dump.it?label=version&color=017c59)](https://github.com/Yezun-hikari/Dump.it/releases/latest)
 
-<a href="https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-Setup.exe"><img src="docs/images/download-windows.svg" height="56" alt="Download Dump.it for Windows"></a> <a href="https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it.apk"><img src="docs/images/download-android.svg" height="56" alt="Download Dump.it for Android"></a> <a href="https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-portable.zip"><img src="docs/images/download-portable.svg" height="56" alt="Download the portable Windows version"></a> <a href="#quick-start"><img src="docs/images/download-server.svg" height="56" alt="Quick start for the server"></a>
+<a href="https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-Setup.exe"><img src="docs/images/download-windows.svg" height="56" alt="Download Dump.it for Windows"></a> <a href="https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it.dmg"><img src="docs/images/download-macos.svg" height="56" alt="Download Dump.it for macOS"></a> <a href="https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it.apk"><img src="docs/images/download-android.svg" height="56" alt="Download Dump.it for Android"></a> <a href="https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-portable.zip"><img src="docs/images/download-portable.svg" height="56" alt="Download the portable Windows version"></a> <a href="#quick-start"><img src="docs/images/download-server.svg" height="56" alt="Quick start for the server"></a>
 
 The buttons always download the latest version. The apps need a Dump.it server, see [Quick start](#quick-start).
 
@@ -94,7 +94,7 @@ To update, run `docker compose pull` and then `docker compose up -d`. Settings, 
 - Direct connection to Google Calendar and Outlook. iCal replaces it, but only transfers in one direction.
 - Add-ons for Slack, Teams, Gmail or Zapier. Use the API, webhooks and MCP instead.
 - Sign-in with Google or Apple
-- Apps for iOS, macOS and Wear OS. iOS and macOS can use the website.
+- An app for iOS. iPhone and iPad can use the website.
 - Interface extensions and a browser extension
 
 ## Apps
@@ -105,7 +105,9 @@ Enter the address of your server when you start an app for the first time. Older
 |---|---|---|
 | Web | Open the address of your server in a browser | Over HTTPS the page can be installed as an app. |
 | Windows | [Installer](https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-Setup.exe) or [ZIP without installation](https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-portable.zip) | Not signed, so SmartScreen shows a warning: choose “More info”, then “Run anyway”. |
+| macOS 13 or later | [Disk image](https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it.dmg) | Not signed by Apple, so macOS blocks the first start: [allow it once](docs/guide/apps.md#macos). |
 | Android 8.0 or later | [APK](https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it.apk) | Allow installation from this source. |
+| Wear OS 3 or later | [APK](https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-wear.apk) | Installed with ADB, see the [instructions](docs/guide/apps.md#wear-os). |
 
 `localhost` always means the device itself. On a phone, enter the address of the server, such as `http://192.168.1.10:8080`. With `http://`, passwords and data travel unencrypted, so use it only in your home network.
 
@@ -131,18 +133,18 @@ DATA_DIR=./data node apps/server/src/main.ts
 | `packages/shared` | logic shared by server and clients |
 | `apps/server` | API, database (SQLite), synchronisation |
 | `apps/web` | interface for all platforms |
-| `apps/desktop` | Windows app (Electron) |
-| `apps/mobile` | Android app (Capacitor) |
+| `apps/desktop` | Windows and macOS app (Electron) |
+| `apps/mobile` | Android app (Capacitor) and Wear OS app (Kotlin) |
 
 Structure and rules are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the HTTP API in [docs/API.md](docs/API.md). [All documentation](https://yezun.de/Dump.it/)
 
 ### Release
 
-Set the version in the `package.json` of `apps/server`, `apps/desktop` and `apps/mobile` and push the matching tag, for example `v0.1.0`. GitHub Actions then builds the image, the Windows files and the APK.
+Set the version in the `package.json` of `apps/server`, `apps/desktop` and `apps/mobile` and push the matching tag, for example `v0.1.0`. GitHub Actions then builds the image, the Windows files, the macOS disk image and both APKs.
 
 The files have the same names in every release, so the download links above always lead to the latest version.
 
-A properly signed APK needs the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Without them only `Dump.it-debug.apk` with a test key is built, and the APK link above leads nowhere. Keep a copy of the keystore outside the repository: without it, installed apps can no longer be updated.
+Properly signed APKs need the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Without them only `Dump.it-debug.apk` and `Dump.it-wear-debug.apk` with a test key are built, and the APK links above lead nowhere. Keep a copy of the keystore outside the repository: without it, installed apps can no longer be updated.
 
 ## License
 

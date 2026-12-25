@@ -8,7 +8,7 @@ Easier to read, with search: [yezun.de/Dump.it](https://yezun.de/Dump.it/)
 - [Tasks and dates](guide/tasks.md): quick add, dates, repeating tasks
 - [Filters](guide/filters.md)
 - [Working together](guide/collaboration.md): sharing, roles, teams
-- [Apps](guide/apps.md): web, Windows, Android, calendars
+- [Apps](guide/apps.md): web, Windows, macOS, Android, Wear OS, calendars
 - [Keyboard shortcuts](guide/shortcuts.md)
 
 ## Running a server
@@ -27,6 +27,6 @@ Easier to read, with search: [yezun.de/Dump.it](https://yezun.de/Dump.it/)
 - [Architecture](ARCHITECTURE.md): packages, principles, sync, security, working rules
 - [Commands](COMMANDS.md): every change of data with its arguments
 - [Web app](WEB.md): layout, data access, conventions
-- [Platform interface](PLATFORM.md): how the Windows and Android apps connect to the web app
-- [Android app](../apps/mobile/README.md): building the APK
+- [Platform interface](PLATFORM.md): how the desktop and Android apps connect to the web app
+- [Android and Wear OS app](../apps/mobile/README.md): building the APKs
 - [Research](research): notes on the feature set of Todoist from December 2026

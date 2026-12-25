@@ -76,6 +76,28 @@ jobs:
             apps/desktop/release/Dump.it-*.zip
           if-no-files-found: error
 
+  macos:
+    needs: [test, version]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npm run build -w @dumpit/web
+      - run: npm ci
+        working-directory: apps/desktop
+      - run: npm run dist -- --publish never
+        working-directory: apps/desktop
+      - run: codesign --verify --deep --strict --verbose=2 release/mac-universal/Dump.it.app
+        working-directory: apps/desktop
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: apps/desktop/release/Dump.it.dmg
+          if-no-files-found: error
+
   android:
     needs: [test, version]
     runs-on: ubuntu-latest
@@ -105,14 +127,16 @@ jobs:
         run: |
           export DUMPIT_KEYSTORE="$RUNNER_TEMP/release.keystore"
           echo "$KEYSTORE_BASE64" | base64 -d > "$DUMPIT_KEYSTORE"
-          bash ./gradlew :app:testDebugUnitTest assembleRelease
+          bash ./gradlew :app:testDebugUnitTest :wear:testDebugUnitTest assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Dump.it.apk"
+          cp wear/build/outputs/apk/release/wear-release.apk "$GITHUB_WORKSPACE/Dump.it-wear.apk"
       - name: Build with a debug signature
         if: env.KEYSTORE_BASE64 == ''
         working-directory: apps/mobile/android
         run: |
-          bash ./gradlew :app:testDebugUnitTest assembleDebug
+          bash ./gradlew :app:testDebugUnitTest :wear:testDebugUnitTest assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Dump.it-debug.apk"
+          cp wear/build/outputs/apk/debug/wear-debug.apk "$GITHUB_WORKSPACE/Dump.it-wear-debug.apk"
       - uses: actions/upload-artifact@v7
         with:
           name: android
@@ -120,7 +144,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [image, windows, android]
+    needs: [image, windows, macos, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
