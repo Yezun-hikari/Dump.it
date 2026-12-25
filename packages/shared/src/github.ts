@@ -6,7 +6,7 @@ import type { ID, ISODateTime } from './types.ts';
 
 /** "owner/name" */
 export type GithubRepoName = string;
-export const GITHUB_REPO = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/;
+export const GITHUB_REPO = /^[A-Za-z0-9][A-Za-z0-9_-]{0,38}\/(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/;
 export const GITHUB_LIMITS = { repos: 30, title: 256, body: 65_536, labels: 100, assignees: 10 } as const;
 
 /** Unread is not among them, it has its own endpoint. A repository is chosen with `repo`. */

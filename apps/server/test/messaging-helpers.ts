@@ -11,14 +11,14 @@ export interface Received { method: string; path: string; headers: IncomingHttpH
 export type Answer = { status?: number; headers?: Record<string, string>; body?: string };
 
 /** Local HTTP server that remembers all requests. */
-export async function httpStub(answer: (req: Received) => Answer | null = () => ({})) {
+export async function httpStub(answer: (req: Received) => Answer | null | Promise<Answer | null> = () => ({})) {
   const requests: Received[] = [];
   const server = createServer((req, res) => {
     const chunks: Buffer[] = [];
-    req.on('data', (c: Buffer) => chunks.push(c)).on('end', () => {
+    req.on('data', (c: Buffer) => chunks.push(c)).on('end', async () => {
       const received = { method: req.method!, path: req.url!, headers: req.headers, body: Buffer.concat(chunks) };
       requests.push(received);
-      const { status = 200, headers = {}, body = '' } = stub.answer(received) ?? {};
+      const { status = 200, headers = {}, body = '' } = (await stub.answer(received)) ?? {};
       res.writeHead(status, headers).end(body);
     });
   });

@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import type { AppContext } from './context.ts';
 import { assistant } from './features/assistant.ts';
 import { content } from './features/content.ts';
+import { github } from './features/github.ts';
 import { messaging } from './features/messaging.ts';
 
 /** A self-contained part of the server. */
@@ -18,4 +19,4 @@ export interface Feature {
 }
 
 /** The order must not change, because it is also the order of the migrations. */
-export const FEATURES: Feature[] = [content, messaging, assistant];
+export const FEATURES: Feature[] = [content, messaging, assistant, github];
