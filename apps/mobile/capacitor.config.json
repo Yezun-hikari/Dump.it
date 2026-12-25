@@ -1,0 +1,7 @@
+{
+  "appId": "app.dumpit.mobile",
+  "appName": "Dump.it",
+  "webDir": "../web/dist",
+  "server": { "cleartext": true },
+  "android": { "allowMixedContent": true }
+}

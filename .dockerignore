@@ -1,0 +1,15 @@
+*
+!package.json
+!package-lock.json
+!tsconfig.base.json
+!packages/shared
+!apps/server
+!apps/web
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+**/*.test.*
+**/*.db*
+**/*.log
+**/.env*

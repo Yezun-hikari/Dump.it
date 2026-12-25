@@ -1,0 +1,25 @@
+{
+  "name": "dumpit-desktop",
+  "productName": "Dump.it",
+  "version": "0.1.0",
+  "description": "Dump.it for Windows",
+  "author": "Dump.it",
+  "private": true,
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "icon": "electron scripts/icon.js",
+    "start": "electron .",
+    "test": "node --test test/lib.test.js",
+    "typecheck": "tsc",
+    "dist": "node scripts/check-web.js && electron-builder --win",
+    "smoke": "electron-builder --win --dir -c test/stub-builder.json && node test/smoke.js test/release/win-unpacked/Dump.it.exe"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2"
+  }
+}

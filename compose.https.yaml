@@ -1,0 +1,25 @@
+# HTTPS with an automatic certificate. Set DOMAIN in .env, then:
+#   docker compose -f compose.yaml -f compose.https.yaml up -d
+services:
+  dumpit:
+    # Only Caddy can reach the app, therefore its forwarded addresses can be trusted.
+    ports: !reset []
+    environment:
+      PUBLIC_URL: https://${DOMAIN:?Set DOMAIN in .env}
+      TRUST_PROXY: "true"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN} --to dumpit:8080
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy:/data
+    depends_on:
+      - dumpit
+
+volumes:
+  caddy:

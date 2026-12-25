@@ -1,0 +1,107 @@
+.shell { display: grid; height: 100%; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.shell.with-sidebar { grid-template-columns: min(var(--sidebar-width), 45vw) minmax(0, 1fr); }
+#main { position: relative; overflow-y: auto; overscroll-behavior: contain; }
+.skip-link { position: fixed; top: -60px; left: 12px; z-index: 50; padding: 8px 14px; border-radius: 8px; background: var(--accent); color: var(--on-accent); }
+.skip-link:focus { top: 12px; }
+.page-loading { display: grid; place-items: center; padding: 80px; }
+
+/* ---------- pages: every view puts its content below .view-header in the same column ---------- */
+.view-header { position: sticky; top: 0; z-index: 5; padding: 18px var(--page-x) 10px; background: var(--bg); }
+#main { --page-x: max(24px, calc((100% - 860px) / 2)); }
+.view-header-row { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+.view-header h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.view-actions { display: flex; align-items: center; gap: 4px; }
+.page { padding: 0 var(--page-x) 96px; }
+.banners:not(:empty) { position: sticky; top: 0; z-index: 6; }
+.banner { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 36px; padding: 2px 16px; border-bottom: 1px solid var(--border); background: var(--sidebar); color: var(--text-2); font-size: 13px; }
+.banner .btn { min-height: 28px; padding: 2px 8px; }
+.banner-warning > .icon { color: var(--warning); }
+
+/* ---------- sidebar ---------- */
+.sidebar { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--border); background: var(--sidebar); }
+.sidebar-top { display: flex; align-items: center; gap: 2px; padding: 12px 10px 6px; }
+.account-button { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; padding: 6px 8px; border-radius: 8px; font-weight: 650; }
+.account-button:hover { background: var(--hover); }
+.account-button > .icon { color: var(--text-2); }
+.account-button .nav-title { flex: 0 1 auto; }
+.sidebar-actions { display: flex; align-items: center; gap: 4px; padding: 4px 10px 8px; }
+.add-task { flex: 1; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 10px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-weight: 650; }
+.add-task:hover { background: var(--accent-hover); }
+.dot { position: absolute; top: calc(50% - 11px); right: calc(50% - 11px); width: 9px; height: 9px; border: 2px solid var(--sidebar); border-radius: 50%; background: var(--danger); }
+.resizer { position: absolute; inset: 0 -4px 0 auto; z-index: 7; width: 8px; cursor: col-resize; touch-action: none; }
+.resizer:hover, .resizer:focus-visible, .resizer:active { background: color-mix(in srgb, var(--accent) 45%, transparent); outline: none; }
+.sidebar .nav-list { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 10px 24px; }
+
+.nav-section { margin-bottom: 14px; }
+.nav-section > header { display: flex; align-items: center; gap: 2px; min-height: 32px; padding-left: 8px; }
+.nav-section h2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-size: 13px; }
+.nav-section h2 a { color: inherit; text-decoration: none; }
+.nav-section h2 a:hover { text-decoration: underline; }
+.nav-section > header .icon-btn { width: 26px; height: 26px; }
+.nav-row { position: relative; display: flex; align-items: center; min-height: 34px; padding-left: calc(var(--level, 0) * 18px); border-radius: 8px; }
+.nav-row:hover { background: var(--hover); }
+.nav-row.active { background: var(--selected); }
+.nav-row > :is(a, button:not(.icon-btn)) { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; align-self: stretch; padding: 5px 8px; border-radius: 8px; color: inherit; text-decoration: none; }
+.nav-row > a:focus-visible { outline-offset: -2px; }
+.nav-row.active > a { font-weight: 600; }
+.nav-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-count { color: var(--text-2); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.nav-row .icon-btn { width: 26px; height: 26px; margin-right: 2px; }
+.nav-empty { padding: 4px 8px; color: var(--text-2); font-size: 13px; }
+.nav-row.drop { background: var(--selected); box-shadow: inset 0 0 0 2px var(--accent); }
+.nav-row.dragging { opacity: 0.5; }
+.drag-overlay { cursor: grabbing; }
+.nav-row.floating { gap: 9px; padding: 0 10px; border: 1px solid var(--border); background: var(--raised); box-shadow: var(--shadow); }
+/* The menu takes no space until it is needed, but stays reachable with the keyboard. */
+@media (hover: hover) and (pointer: fine) {
+  .nav-row > .nav-menu:not([aria-expanded='true']) { position: absolute; right: 30px; opacity: 0; pointer-events: none; }
+  .nav-row > .nav-menu:last-child:not([aria-expanded='true']) { right: 2px; }
+  .nav-row:hover > .nav-menu, .nav-row > .nav-menu:focus-visible { position: static !important; opacity: 1 !important; pointer-events: auto !important; }
+  .nav-row:hover .nav-count { display: none; }
+}
+
+/* ---------- phones ---------- */
+.bottom-nav, .fab { display: none; }
+@media (max-width: 767px) {
+  #main { --page-x: 16px; }
+  .shell { grid-template-rows: minmax(0, 1fr) auto; }
+  .desktop-only { display: none; }
+  .view-header { padding-top: calc(12px + env(safe-area-inset-top)); }
+  h1 { font-size: 22px; }
+  #main > .account-button { width: calc(100% - 16px); margin: 0 8px 8px; }
+  #main > .nav-list { padding: 0 8px 96px; }
+  .nav-row { min-height: 44px; }
+  .bottom-nav { display: flex; border-top: 1px solid var(--border); background: var(--sidebar); padding-bottom: env(safe-area-inset-bottom); }
+  .bottom-nav a { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 1px; padding: 7px 4px 6px; color: var(--text-2); font-size: 11px; text-decoration: none; }
+  .bottom-nav a > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bottom-nav a[aria-current] { color: var(--accent-text); font-weight: 650; }
+  .bottom-nav a:focus-visible { outline-offset: -3px; }
+  .fab { position: fixed; right: 16px; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 10; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 17px; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow); }
+}
+@media (pointer: coarse) {
+  .nav-row .icon-btn, .nav-section > header .icon-btn { width: 40px; height: 40px; }
+}
+
+/* ---------- dialogs of the shell ---------- */
+.shortcut-groups { columns: 2 300px; column-gap: 32px; }
+.shortcut-groups section { break-inside: avoid; margin-bottom: 18px; }
+.shortcut-groups dl > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.shortcut-groups dd { text-align: right; }
+.failed-list { display: grid; gap: 8px; }
+.failed-list li { display: grid; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.failed-list small { color: var(--text-2); }
+
+/* ---------- login ---------- */
+.auth, .splash { display: grid; justify-items: center; align-content: safe center; gap: 18px; height: 100%; padding: 24px 16px; background: var(--sidebar); }
+.auth-card { width: 100%; max-width: 400px; padding: 28px; border: 1px solid var(--border); border-radius: 16px; background: var(--raised); box-shadow: var(--shadow); }
+.auth-card, .auth-card form { display: grid; gap: 16px; }
+.auth-brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+.auth-server { color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
+.auth-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Quick Add window of the desktop shell (frameless, 680 x 420) ---------- */
+.quick-add-window { height: 100%; background: var(--raised); }
+.drag-area { height: 28px; padding: 5px 12px; color: var(--text-2); font-size: 12px; -webkit-app-region: drag; user-select: none; }
+.window-close { position: absolute !important; top: 0; right: 0; -webkit-app-region: no-drag; }
+[data-window='quick-add'] .backdrop { inset: 28px 0 0; padding: 0; background: none; animation: none; }
+[data-window='quick-add'] .dialog { max-width: none; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; animation: none; }

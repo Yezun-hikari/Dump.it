@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="add"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutShortLabel="@string/add_task">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="dumpit://addtask"
+            android:targetClass="app.dumpit.mobile.MainActivity"
+            android:targetPackage="app.dumpit.mobile" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="search"
+        android:icon="@drawable/ic_shortcut_search"
+        android:shortcutShortLabel="@string/search">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="dumpit://search"
+            android:targetClass="app.dumpit.mobile.MainActivity"
+            android:targetPackage="app.dumpit.mobile" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="today"
+        android:icon="@drawable/ic_shortcut_today"
+        android:shortcutShortLabel="@string/today">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="dumpit://today"
+            android:targetClass="app.dumpit.mobile.MainActivity"
+            android:targetPackage="app.dumpit.mobile" />
+    </shortcut>
+</shortcuts>

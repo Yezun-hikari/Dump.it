@@ -1,0 +1,23 @@
+{
+  "appId": "app.dumpit.desktop",
+  "npmRebuild": false,
+  "directories": { "output": "release", "buildResources": "assets" },
+  "files": [
+    "src",
+    "assets/*.{ico,png}",
+    { "from": "../web/dist", "to": "web" }
+  ],
+  "electronLanguages": ["de", "en-US"],
+  "electronFuses": {
+    "runAsNode": false,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "onlyLoadAppFromAsar": true
+  },
+  "win": { "target": ["nsis", "zip"], "icon": "assets/icon.ico", "artifactName": "Dump.it-${version}-portable.${ext}" },
+  "nsis": {
+    "oneClick": true,
+    "perMachine": false,
+    "include": "assets/installer.nsh",
+    "artifactName": "Dump.it-Setup-${version}.${ext}"
+  }
+}

@@ -1,0 +1,53 @@
+import { define } from './define.ts';
+
+export default define({
+  app_name: 'Dump.it',
+  ok: 'OK', cancel: 'Cancel', save: 'Save', add: 'Add', delete: 'Delete', edit: 'Edit', close: 'Close', back: 'Back', undo: 'Undo',
+  retry: 'Try again', loading: 'Loading…', copy: 'Copy', copied: 'Copied', copy_failed: 'Could not copy. Please copy it by hand.', more: 'More', none: 'None',
+  search: 'Search', continue: 'Continue', name: 'Name', color: 'Colour', icon: 'Icon', dismiss: 'Dismiss',
+  key_ctrl: 'Ctrl', key_shift: 'Shift', key_delete: 'Del', key_then: 'then',
+  external_link: 'opens in a new window',
+
+  error_network: 'No connection to the server.',
+  error_bad_response: 'This address does not answer like a Dump.it server.',
+  error_not_found: 'This item no longer exists.',
+  error_forbidden: 'You are not allowed to do that.',
+  error_invalid: 'That is not possible.',
+  error_limit: 'A limit has been reached.',
+  error_conflict: 'That conflicts with an existing item.',
+  error_unknown_command: 'The server is too old for this action. Please update it.',
+  error_unauthorized: 'Please log in again.',
+  error_rate_limited: 'Too many attempts. Please wait a minute.',
+  error_rejected: 'The server refused this change.',
+  error_geocoder_unavailable: 'The address search does not answer. Try again in a moment.', error_other: 'Something went wrong.',
+
+  color_berry_red: 'Berry red', color_red: 'Red', color_orange: 'Orange', color_yellow: 'Yellow', color_olive_green: 'Olive green',
+  color_lime_green: 'Lime green', color_green: 'Green', color_mint_green: 'Mint green', color_teal: 'Teal', color_sky_blue: 'Sky blue',
+  color_light_blue: 'Light blue', color_blue: 'Blue', color_grape: 'Grape', color_violet: 'Violet', color_lavender: 'Lavender',
+  color_magenta: 'Magenta', color_salmon: 'Salmon', color_charcoal: 'Charcoal', color_grey: 'Grey', color_taupe: 'Taupe',
+}, {
+  app_name: 'Dump.it',
+  ok: 'OK', cancel: 'Abbrechen', save: 'Speichern', add: 'Hinzufügen', delete: 'Löschen', edit: 'Bearbeiten', close: 'Schließen', back: 'Zurück', undo: 'Rückgängig',
+  retry: 'Erneut versuchen', loading: 'Wird geladen …', copy: 'Kopieren', copied: 'Kopiert', copy_failed: 'Kopieren nicht möglich. Bitte von Hand kopieren.', more: 'Mehr', none: 'Keine',
+  search: 'Suchen', continue: 'Weiter', name: 'Name', color: 'Farbe', icon: 'Symbol', dismiss: 'Verwerfen',
+  key_ctrl: 'Strg', key_shift: 'Umschalt', key_delete: 'Entf', key_then: 'dann',
+  external_link: 'öffnet ein neues Fenster',
+
+  error_network: 'Keine Verbindung zum Server.',
+  error_bad_response: 'Unter dieser Adresse antwortet kein Dump.it-Server.',
+  error_not_found: 'Dieses Element gibt es nicht mehr.',
+  error_forbidden: 'Dazu hast du keine Berechtigung.',
+  error_invalid: 'Das ist nicht möglich.',
+  error_limit: 'Eine Obergrenze ist erreicht.',
+  error_conflict: 'Das steht im Konflikt mit einem vorhandenen Element.',
+  error_unknown_command: 'Der Server ist zu alt für diese Aktion. Bitte aktualisieren.',
+  error_unauthorized: 'Bitte melde dich erneut an.',
+  error_rate_limited: 'Zu viele Versuche. Bitte warte eine Minute.',
+  error_rejected: 'Der Server hat diese Änderung abgelehnt.',
+  error_geocoder_unavailable: 'Die Adresssuche antwortet nicht. Versuch es gleich noch einmal.', error_other: 'Etwas ist schiefgelaufen.',
+
+  color_berry_red: 'Beerenrot', color_red: 'Rot', color_orange: 'Orange', color_yellow: 'Gelb', color_olive_green: 'Olivgrün',
+  color_lime_green: 'Limettengrün', color_green: 'Grün', color_mint_green: 'Mintgrün', color_teal: 'Petrol', color_sky_blue: 'Himmelblau',
+  color_light_blue: 'Hellblau', color_blue: 'Blau', color_grape: 'Traube', color_violet: 'Violett', color_lavender: 'Lavendel',
+  color_magenta: 'Magenta', color_salmon: 'Lachs', color_charcoal: 'Anthrazit', color_grey: 'Grau', color_taupe: 'Taupe',
+});

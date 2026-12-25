@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_task">Aufgabe hinzufügen</string>
+    <string name="search">Suche</string>
+    <string name="today">Heute</string>
+    <string name="share_task">Aufgabe</string>
+    <string name="share_comment">Kommentar</string>
+    <string name="channel_reminders">Erinnerungen</string>
+    <string name="channel_urgent">Dringende Erinnerungen</string>
+    <string name="channel_general">Mitteilungen</string>
+    <string name="done">Erledigt</string>
+    <string name="snooze">Später</string>
+    <string name="stop">Stopp</string>
+    <string name="full_screen_title">Alarme im Vollbild erlauben?</string>
+    <string name="full_screen_text">Dringende Erinnerungen erscheinen nur über dem Sperrbildschirm, wenn du Vollbild-Benachrichtigungen erlaubst.</string>
+    <string name="settings">Einstellungen öffnen</string>
+    <string name="not_now">Nicht jetzt</string>
+    <string name="file_failed">Eine geteilte Datei konnte nicht gelesen werden</string>
+    <string name="no_app">Keine App kann diesen Link öffnen</string>
+    <string name="widget_tasks">Aufgabenliste</string>
+    <string name="widget_tasks_description">Zeigt eine Ansicht und erledigt Aufgaben mit einem Tipp</string>
+    <string name="widget_add">Aufgabe hinzufügen</string>
+    <string name="widget_add_description">Öffnet die Schnelleingabe</string>
+    <string name="widget_productivity">Produktivität</string>
+    <string name="widget_productivity_description">Erledigte Aufgaben und Tagesziel</string>
+    <string name="widget_empty">Nichts zu tun</string>
+    <string name="widget_no_data">Öffne Dump.it, um deine Aufgaben zu laden</string>
+    <string name="widget_choose">Ansicht wählen</string>
+    <string name="widget_complete">Erledigen: %s</string>
+    <string name="widget_as_of">%1$s (Stand %2$s)</string>
+    <string name="widget_progress">%1$d von %2$d Aufgaben</string>
+    <string name="widget_completed">%1$d heute erledigt</string>
+</resources>

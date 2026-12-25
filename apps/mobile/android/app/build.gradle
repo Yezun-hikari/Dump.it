@@ -1,0 +1,49 @@
+import groovy.json.JsonSlurper
+
+apply plugin: 'com.android.application'
+
+def appVersion = new JsonSlurper().parse(file('../../package.json')).version
+def (major, minor, patch) = appVersion.tokenize('.')*.toInteger()
+def keystore = System.getenv('DUMPIT_KEYSTORE')
+
+android {
+    namespace = "app.dumpit.mobile"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "app.dumpit.mobile"
+        minSdkVersion rootProject.ext.minSdkVersion
+        // 37 would need the runtime permission ACCESS_LOCAL_NETWORK to reach a server in the home network.
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode major * 10000 + minor * 100 + patch
+        versionName appVersion
+    }
+    buildFeatures { buildConfig true }
+    if (keystore) {
+        signingConfigs {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv('DUMPIT_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('DUMPIT_KEY_ALIAS')
+                keyPassword System.getenv('DUMPIT_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (keystore) signingConfig signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.core:core:$androidxCoreVersion"
+    implementation "androidx.webkit:webkit:$androidxWebkitVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    testImplementation "org.json:json:20250517"
+}
+
+apply from: 'capacitor.build.gradle'

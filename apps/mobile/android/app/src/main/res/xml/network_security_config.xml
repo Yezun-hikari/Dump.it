@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Self-hosted servers in the home network often have no certificate. -->
+    <!-- capacitor:cleartext orig=true -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -1,0 +1,5 @@
+{
+  "extends": "electron-builder.json",
+  "directories": { "output": "test/release" },
+  "files": ["src", "assets/*.{ico,png}", { "from": "test/stub", "to": "web" }]
+}

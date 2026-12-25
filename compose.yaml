@@ -1,0 +1,32 @@
+name: dumpit
+
+services:
+  dumpit:
+    # Uses the published image. Without access to it, or with "--build", it is built from this folder.
+    image: ghcr.io/yezun-hikari/dump.it:latest
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Fixed inside the container. PORT in .env is the port on this machine.
+      PORT: 8080
+      DATA_DIR: /data
+    # Makes a service on this machine, such as Ollama, reachable on Linux too.
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  data:
