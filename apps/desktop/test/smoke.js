@@ -11,6 +11,7 @@ import { DEFAULT_SHORTCUTS } from '../src/lib.js';
 const MAC = process.platform === 'darwin';
 const exe = resolve(process.argv.slice(2).find((a) => !a.startsWith('--'))
   ?? `test/release/${MAC ? 'mac-universal/Dump.it.app/Contents/MacOS/Dump.it' : 'win-unpacked/Dump.it.exe'}`);
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const real = process.argv.includes('--real'); // the page is the web app instead of test/stub
 // On Windows Electron creates both for its notifications. An installed Dump.it keeps its own.
 const startMenu = join(process.env.APPDATA ?? '', 'Microsoft/Windows/Start Menu/Programs/Dump.it.lnk');
@@ -42,7 +43,7 @@ try {
 
   assert.equal(await app.evaluate(({ app: a }) => a.getPath('userData')), data);
   assert.ok(page.url().startsWith('app://dumpit/'));
-  assert.deepEqual(await calls('[isSecureContext, typeof require, typeof process, dumpitNative.kind, dumpitNative.version]'), [true, 'undefined', 'undefined', 'desktop', '0.1.0']);
+  assert.deepEqual(await calls('[isSecureContext, typeof require, typeof process, dumpitNative.kind, dumpitNative.version]'), [true, 'undefined', 'undefined', 'desktop', version]);
   assert.match(await page.evaluate(async () => (await fetch('/')).headers.get('content-security-policy') ?? ''), /script-src 'self'/);
   assert.deepEqual(await calls(`Promise.all(['/..%2f..%2fpackage.json', '/..%5cpackage.json', '/missing.js'].map((u) => fetch(u).then((r) => r.status)))`), [404, 404, 404]);
   await until(() => visible(), 'main window visible');

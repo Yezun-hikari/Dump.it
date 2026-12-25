@@ -1,7 +1,7 @@
 {
   "name": "dumpit-desktop",
   "productName": "Dump.it",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Dump.it desktop app",
   "author": "Dump.it",
   "private": true,
