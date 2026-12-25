@@ -6,6 +6,7 @@
 - [E-mail](#e-mail)
 - [AI with Ollama](#ai-with-ollama)
 - [Address search](#address-search)
+- [GitHub](#github)
 - [Backup](#backup)
 - [Update](#update)
 - [Forgotten password without e-mail](#forgotten-password-without-e-mail)
@@ -56,6 +57,7 @@ Everything works without settings. To change something, create a file named `.en
 | `IMAP_URL`, `MAIL_ADDRESS` | empty | [Create tasks by e-mail](#tasks-by-e-mail) |
 | `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TRANSCRIBE_MODEL` | empty | [AI features](#ai-with-ollama) |
 | `GEOCODER_URL` | empty | [Address search](#address-search) for reminders at a place |
+| `GITHUB_CLIENT_ID` | empty | [Button "Connect with GitHub"](#github) |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `DOMAIN` | empty | Only for `compose.https.yaml` |
 
@@ -158,6 +160,31 @@ GEOCODER_URL=https://nominatim.openstreetmap.org
 
 The public OpenStreetMap service allows [at most one request per second](https://operations.osmfoundation.org/policies/nominatim/) and is only meant for a few users. With your own [Nominatim](https://nominatim.org) the addresses stay with you. If it is in the private network, it also needs `ALLOW_PRIVATE_URLS=true`, which then applies to webhooks and calendar subscriptions as well.
 
+## GitHub
+
+People can connect their GitHub account and work on issues in Dump.it, see the [guide](guide/github.md). A personal access token works without any setup. The button "Connect with GitHub" needs an OAuth app that you register once for your server:
+
+1. On GitHub, open **Settings → Developer settings → OAuth apps** and click **New OAuth App** (**Register a new application** if it is your first one). For an app that belongs to an organisation, start in the settings of the organisation.
+2. Fill in the form. People see the name and the homepage when they connect.
+   - **Application name:** such as `Dump.it`
+   - **Homepage URL:** the address of your server
+   - **Authorization callback URL:** the same address. GitHub requires it, but Dump.it does not use it. If the address should stay private, enter `http://localhost:8080` in both fields.
+3. Tick **Enable Device Flow**.
+4. Click **Register application** and copy the **Client ID**. You do not need a client secret.
+5. Add the ID to `.env` and run `docker compose up -d`:
+
+```sh
+GITHUB_CLIENT_ID=your-client-id
+```
+
+The app may issue [expiring tokens](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#expiring-access-tokens) or not, both work. Dump.it renews expiring ones by itself; a connection made with the button then only ends after six months without use.
+
+The server needs outgoing access to `github.com` and `api.github.com`. GitHub never calls your server, so this also works in a home network without a public address.
+
+**Access:** the app asks for the scope `repo`, which allows reading and writing in all repositories the person can access, including code. OAuth apps have no narrower scope that covers private issues. Organisations may have to [approve the app](https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions) first.
+
+**Storage:** the tokens are encrypted in the database. The key is the file `/data/github.key`, which the server creates itself. Whoever can read both can use the tokens. What this means for backups is described [below](#github-connections-in-backups).
+
 ## Backup
 
 On every day with changes, the server creates a backup in `/data/backups` and keeps the latest 21. Admins can create more in the app and download them as a ZIP. Download one regularly, because the backups are on the same disk as the data.
@@ -186,7 +213,7 @@ docker run --rm -v dumpit_data:/data:ro -v "${PWD}:/backup" alpine tar czf /back
 docker compose start dumpit
 ```
 
-Keep the file on another device. It contains all data unencrypted.
+Keep the file on another device. It contains all data unencrypted, and with `github.key` also the key to the GitHub tokens.
 
 ### Restore the copy of the volume
 
@@ -200,6 +227,14 @@ docker compose up -d
 ```
 
 `docker compose down -v` deletes the volume and with it all data. Without `-v` the data is kept.
+
+### GitHub connections in backups
+
+The backups in `/data/backups` and the downloaded ZIP contain the encrypted tokens, but not `/data/github.key`.
+
+- **Restored on the same server:** connections with a personal access token or a token that does not expire keep working. Those removed since the backup are back too, unless the token was revoked on GitHub. Connections with [expiring tokens](#github) usually have to be made again, because the tokens in the backup have been renewed since.
+- **Restored on a new server, or the key is lost:** everybody connects to GitHub again.
+- **Copy of the whole volume:** contains the key, so the same applies as on the same server, also on a new one.
 
 ## Update
 

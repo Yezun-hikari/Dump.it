@@ -74,7 +74,7 @@ You need Docker with Compose on a 64-bit system (x86 or ARM, for example a Raspb
 
 Create the first account right after starting: until then, anyone who can reach the server can do it.
 
-To update, run `docker compose pull` and then `docker compose up -d`. Settings, HTTPS, e-mail, AI and backups are covered in the [self-hosting guide](docs/SELF-HOSTING.md).
+To update, run `docker compose pull` and then `docker compose up -d`. Settings, HTTPS, e-mail, AI, GitHub and backups are covered in the [self-hosting guide](docs/SELF-HOSTING.md).
 
 ## Features
 
@@ -85,6 +85,7 @@ To update, run `docker compose pull` and then `docker compose up -d`. Settings, 
 - **Offline:** changes work without a connection and are synchronised later
 - **Import and export:** read a Todoist backup or CSV, export your data as JSON or CSV, templates
 - **Calendar:** subscribe to your tasks as an iCal feed, show other iCal calendars
+- **GitHub:** read and answer issues and pull requests, turn issues into tasks ([guide](docs/guide/github.md))
 - **Interfaces:** [REST API](docs/API.md), [webhooks](docs/API-MESSAGING.md#webhooks), [MCP](docs/API-ASSISTANT.md#mcp)
 - **Account:** two-factor authentication, overview of signed-in devices
 - **Optional:** place search for reminders, tasks by e-mail, filters and tasks with AI (also locally with Ollama)
