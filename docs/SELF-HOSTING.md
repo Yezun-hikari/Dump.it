@@ -1,42 +1,83 @@
-# Dump.it selbst betreiben
+# Self-hosting Dump.it
 
-Alle Befehle laufen im Ordner mit der `compose.yaml`.
+- [Install](#install)
+- [Settings](#settings)
+- [HTTPS](#https)
+- [E-mail](#e-mail)
+- [AI with Ollama](#ai-with-ollama)
+- [Address search](#address-search)
+- [Backup](#backup)
+- [Update](#update)
+- [Forgotten password without e-mail](#forgotten-password-without-e-mail)
+- [Build the image yourself](#build-the-image-yourself)
+- [Troubleshooting](#troubleshooting)
 
-## Einstellungen
+## Install
 
-Ohne Einstellungen läuft alles. Zum Ändern `.env.example` nach `.env` kopieren, Werte eintragen und `docker compose up -d` ausführen.
+You need Docker with Compose 2.24 or later on a 64-bit system (x86 or ARM). The finished image `ghcr.io/yezun-hikari/dump.it` is downloaded, so you do not need the source code, only one file.
 
-| Variable | Standard | Bedeutung |
+```sh
+mkdir dumpit
+cd dumpit
+curl -fsSLO https://raw.githubusercontent.com/Yezun-hikari/Dump.it/main/compose.yaml
+docker compose up -d
+```
+
+In Windows PowerShell, write `curl.exe` instead of `curl`. You can also save [compose.yaml](https://raw.githubusercontent.com/Yezun-hikari/Dump.it/main/compose.yaml) with your browser.
+
+Open `http://localhost:8080` and create the first account right away. It becomes the admin, and until it exists anyone who can reach the server can create it. After that, new accounts need an invitation.
+
+Run all commands on this page in the folder that contains `compose.yaml`.
+
+### Image versions
+
+| Tag | Content |
+|---|---|
+| `latest` | the newest release, used by `compose.yaml` |
+| `0.1` | the newest release of the 0.1 series |
+| `0.1.0` | exactly this release |
+
+To stay on one version, change the tag in the `image:` line of `compose.yaml`.
+
+## Settings
+
+Everything works without settings. To change something, create a file named `.env` next to `compose.yaml`, with one `NAME=value` per line, and run `docker compose up -d`. [.env.example](../.env.example) is a template with all values.
+
+| Variable | Default | Meaning |
 |---|---|---|
-| `PORT` | `8080` | Port auf deinem Rechner. `127.0.0.1:8080` macht den Server nur auf dem Rechner selbst erreichbar |
-| `PUBLIC_URL` | leer | Adresse, unter der der Server erreichbar ist, etwa `https://todo.example.org`. Nötig für E-Mails |
-| `TRUST_PROXY` | `false` | `true`, wenn ein Reverse Proxy davor steht. Ohne Proxy auf `false` lassen, sonst lässt sich die Begrenzung der Anmeldeversuche umgehen |
-| `REGISTRATION` | `invite` | `open`: jeder darf ein Konto anlegen, `invite`: nur mit Einladung, `closed`: niemand. Das erste Konto geht immer |
-| `PUBLIC_PROJECTS` | `true` | Projekte dürfen über einen öffentlichen Link gezeigt werden |
-| `MAX_UPLOAD_MB` | `100` | größte Datei in MB |
-| `ALLOW_PRIVATE_URLS` | `false` | Webhooks und Kalender-Abos dürfen Adressen im privaten Netz aufrufen |
-| `SMTP_URL`, `MAIL_FROM` | leer | E-Mails verschicken |
-| `IMAP_URL`, `MAIL_ADDRESS` | leer | Aufgaben per E-Mail anlegen |
-| `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TRANSCRIBE_MODEL` | leer | KI-Funktionen |
-| `GEOCODER_URL` | leer | Adresssuche für Erinnerungen an einem Ort, siehe [unten](#adresssuche) |
-| `LOG_LEVEL` | `info` | `debug`, `info`, `warn` oder `error` |
-| `DOMAIN` | leer | nur für `compose.https.yaml` |
+| `PORT` | `8080` | Port on your machine. `127.0.0.1:8080` makes the server reachable only from the machine itself |
+| `PUBLIC_URL` | empty | Address under which the server is reached, such as `https://todo.example.org`. Needed for e-mail |
+| `TRUST_PROXY` | `false` | `true` if a reverse proxy is in front. Leave it at `false` without a proxy, otherwise the limit on login attempts can be bypassed |
+| `REGISTRATION` | `invite` | `open`: anyone may create an account, `invite`: only with an invitation, `closed`: nobody. The first account can always be created |
+| `PUBLIC_PROJECTS` | `true` | Projects may be shown through a public link |
+| `MAX_UPLOAD_MB` | `100` | Largest file in MB |
+| `ALLOW_PRIVATE_URLS` | `false` | Webhooks, push services, calendar subscriptions and the address search may reach addresses in the private network |
+| `SMTP_URL`, `MAIL_FROM` | empty | [Send e-mail](#e-mail) |
+| `IMAP_URL`, `MAIL_ADDRESS` | empty | [Create tasks by e-mail](#tasks-by-e-mail) |
+| `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TRANSCRIBE_MODEL` | empty | [AI features](#ai-with-ollama) |
+| `GEOCODER_URL` | empty | [Address search](#address-search) for reminders at a place |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
+| `DOMAIN` | empty | Only for `compose.https.yaml` |
 
-Hat der Admin die Registrierung oder öffentliche Projekte in der App geändert, gilt der Wert aus der App.
+If the admin has changed registration or public projects in the app, the value from the app applies.
 
 ## HTTPS
 
-Dump.it läuft auch über `http://`. Dann ist nichts verschlüsselt, und im Browser fehlen:
+Dump.it also runs over `http://`. Nothing is encrypted then, and these features are missing in the browser:
 
-- Push-Benachrichtigungen
-- Mikrofon für die Spracheingabe
-- Installation als App und Start ohne Verbindung
+- push notifications
+- microphone for voice input
+- installing the page as an app and starting it without a connection
 
-Das verlangen die Browser so, nur `http://localhost` ist ausgenommen. Die Apps für Windows und Android zeigen Benachrichtigungen auch ohne HTTPS. Aus dem Internet sollte der Server nur über HTTPS erreichbar sein.
+Browsers demand this; only `http://localhost` is exempt. The Windows and Android apps show notifications without HTTPS too. A server that is reachable from the internet should only be used over HTTPS.
 
-### Mit Caddy
+### With Caddy
 
-Du brauchst einen Domainnamen, der auf den Server zeigt, und die offenen Ports 80 und 443. Das Zertifikat holt Caddy selbst.
+You need a domain name that points to the server, and open ports 80 and 443. Caddy gets the certificate by itself. Download the second file:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/Yezun-hikari/Dump.it/main/compose.https.yaml
+```
 
 In `.env`:
 
@@ -45,11 +86,11 @@ DOMAIN=todo.example.org
 COMPOSE_FILE=compose.yaml:compose.https.yaml
 ```
 
-Unter Windows steht zwischen den Dateinamen ein Semikolon statt des Doppelpunkts. Danach `docker compose up -d`. Port 8080 ist dann nicht mehr offen.
+On Windows, separate the file names with a semicolon instead of the colon. Then run `docker compose up -d`. Port 8080 is no longer open after that.
 
-### Mit einem vorhandenen Reverse Proxy
+### With an existing reverse proxy
 
-Der Proxy leitet auf Port 8080 weiter, muss WebSockets durchlassen und `X-Forwarded-For`, `X-Forwarded-Proto` und `X-Forwarded-Host` setzen. In `.env`:
+The proxy forwards to port 8080. It must let WebSockets through and set `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host`. In `.env`:
 
 ```sh
 PORT=127.0.0.1:8080
@@ -57,62 +98,73 @@ PUBLIC_URL=https://todo.example.org
 TRUST_PROXY=true
 ```
 
-Der Proxy darf keine Uploads ablehnen, die kleiner als `MAX_UPLOAD_MB` sind. Bei nginx ist das `client_max_body_size`.
+The proxy must accept uploads up to `MAX_UPLOAD_MB`. In nginx, `client_max_body_size` controls this.
 
-### Mit Tailscale
+### With Tailscale
 
-Das geht ohne eigene Domain und ohne offene Ports. Alle Geräte müssen in deinem Tailscale-Netz sein.
+This works without a domain of your own and without open ports. All devices must be in your Tailscale network.
 
 ```sh
 tailscale serve --bg 8080
 ```
 
-Der Befehl zeigt die Adresse an. Trage sie als `PUBLIC_URL` ein, dazu `PORT` und `TRUST_PROXY` wie beim Reverse Proxy.
+The command prints the address. Enter it as `PUBLIC_URL`, and set `PORT` and `TRUST_PROXY` as for a reverse proxy.
 
-## E-Mail
+## E-mail
 
-Ohne E-Mail funktioniert alles außer dem Versand: Links für Einladungen und neue Passwörter kopierst du aus der App und verschickst sie selbst.
+Without e-mail everything works except sending: you copy the links for invitations and new passwords from the app and send them yourself.
 
 ```sh
 PUBLIC_URL=https://todo.example.org
-SMTP_URL=smtps://benutzer:passwort@mail.example.org:465
+SMTP_URL=smtps://user:password@mail.example.org:465
 MAIL_FROM="Dump.it <todo@example.org>"
 ```
 
-`smtps://` gehört zu Port 465, `smtp://` zu Port 587. Sonderzeichen in Benutzer und Passwort werden kodiert, aus `@` wird `%40`. Ohne `PUBLIC_URL` verschickt der Server nichts. Schlägt der Versand fehl, steht der Grund in `docker compose logs dumpit`.
+`smtps://` belongs to port 465, `smtp://` to port 587. Special characters in user and password must be encoded, `@` becomes `%40`. Without `PUBLIC_URL` the server sends nothing. If sending fails, `docker compose logs dumpit` shows the reason.
 
-Für Aufgaben per E-Mail braucht der Server ein eigenes Postfach, das er über `IMAP_URL` abruft. `MAIL_ADDRESS` ist die Adresse dieses Postfachs. Nimm nicht dein persönliches.
+### Tasks by e-mail
 
-## KI mit Ollama
+The server needs a mailbox of its own, which it reads through `IMAP_URL`. `MAIL_ADDRESS` is the address of this mailbox. Do not use your personal one, because the server marks all messages as read.
 
-Dump.it spricht mit jeder Schnittstelle, die zu OpenAI kompatibel ist. Mit [Ollama](https://ollama.com) bleiben die Daten auf deinem Rechner:
+```sh
+IMAP_URL=imaps://user:password@mail.example.org:993
+MAIL_ADDRESS=todo@example.org
+```
+
+The mail server must deliver `todo+anything@example.org` to the same mailbox.
+
+## AI with Ollama
+
+Dump.it works with any API that is compatible with OpenAI. With [Ollama](https://ollama.com) the data stays on your machine:
 
 ```sh
 AI_BASE_URL=http://host.docker.internal:11434/v1
-AI_MODEL=name-des-modells
+AI_MODEL=name-of-the-model
 ```
 
-`ollama list` zeigt die installierten Modelle. Läuft Ollama unter Linux direkt auf dem Server, muss es auch für Container erreichbar sein: `OLLAMA_HOST=0.0.0.0` für den Ollama-Dienst setzen und Port 11434 in der Firewall nach außen sperren.
+`ollama list` shows the installed models. If Ollama runs directly on a Linux server, containers must be able to reach it: set `OLLAMA_HOST=0.0.0.0` for the Ollama service and block port 11434 from the outside in your firewall.
 
-Für Spracheingabe muss die Schnittstelle zusätzlich `/audio/transcriptions` anbieten, `AI_TRANSCRIBE_MODEL` ist das Modell dafür. Bei einem fremden Anbieter gehen die eingegebenen Texte und Aufnahmen an diesen Anbieter.
+Voice input also needs an API that offers `/audio/transcriptions`; `AI_TRANSCRIBE_MODEL` is the model for it. With an external provider, the texts and recordings you enter are sent to that provider, together with the names of projects, sections, labels and people.
 
-## Adresssuche
+## Address search
 
-Eine Erinnerung an einem Ort braucht Koordinaten. Mit `GEOCODER_URL` lässt sich stattdessen eine Adresse suchen. Ohne den Wert gibt es die Suche nicht, und es wird nichts abgefragt.
+A reminder at a place needs coordinates. `GEOCODER_URL` makes it possible to search for an address instead. Without the value there is no search, and nothing is requested.
 
 ```sh
 GEOCODER_URL=https://nominatim.openstreetmap.org
 ```
 
-**Datenschutz:** Jede gesuchte Adresse geht an den Betreiber dieses Dienstes, zusammen mit der Sprache und der IP-Adresse deines Servers. Name, E-Mail-Adresse und IP-Adresse der Person, die sucht, gehen nicht mit. Gesucht wird nur auf Knopfdruck, nicht schon beim Tippen.
+**Privacy:** every address that is searched goes to the operator of this service, together with the language and the IP address of your server. The name, e-mail address and IP address of the person searching are not sent. The search only runs when the button is pressed, not while typing.
 
-Der öffentliche Dienst von OpenStreetMap erlaubt [höchstens eine Anfrage pro Sekunde](https://operations.osmfoundation.org/policies/nominatim/) und ist nur für wenige Nutzer gedacht. Mit einem eigenen [Nominatim](https://nominatim.org) bleiben die Adressen bei dir. Steht es im privaten Netz, braucht es zusätzlich `ALLOW_PRIVATE_URLS=true`. Das gilt dann auch für Webhooks und Kalender-Abos.
+The public OpenStreetMap service allows [at most one request per second](https://operations.osmfoundation.org/policies/nominatim/) and is only meant for a few users. With your own [Nominatim](https://nominatim.org) the addresses stay with you. If it is in the private network, it also needs `ALLOW_PRIVATE_URLS=true`, which then applies to webhooks and calendar subscriptions as well.
 
 ## Backup
 
-Der Server legt jeden Tag, an dem sich etwas geändert hat, selbst ein Backup in `/data/backups` an und behält die letzten 21. Admins können in der App weitere anlegen und als ZIP herunterladen. Lade regelmäßig eins herunter, denn die Backups liegen auf derselben Platte wie die Daten.
+On every day with changes, the server creates a backup in `/data/backups` and keeps the latest 21. Admins can create more in the app and download them as a ZIP. Download one regularly, because the backups are on the same disk as the data.
 
-So stellst du ein heruntergeladenes Backup wieder her. Die Datei liegt im aktuellen Ordner, hier heißt sie `dumpit.zip`:
+### Restore a backup
+
+This replaces the current data. The downloaded file is in the current folder and is called `dumpit.zip` here:
 
 ```sh
 docker compose stop dumpit
@@ -120,11 +172,13 @@ docker compose run --rm -v "${PWD}:/backup:ro" dumpit node src/main.ts restore /
 docker compose up -d
 ```
 
-Für ein Backup auf dem Server nimmst du `/data/backups/<Name>` statt der ZIP-Datei. Die bisherigen Daten bleiben in `/data/before-restore-<Zeit>` und können gelöscht werden, wenn alles läuft. Danach müssen sich alle neu anmelden und API-Tokens neu anlegen, denn sonst würden auch seither gesperrte wieder gelten. Es gelten die Passwörter, Freigabelinks und offenen Einladungen von damals: Was du seither gesperrt hast, musst du noch einmal sperren.
+For a backup on the server, use `/data/backups/<name>` instead of the ZIP file. The previous data stays in `/data/before-restore-<time>` and can be deleted once everything works.
 
-### Kopie des ganzen Volumes
+Afterwards everyone has to log in again and create new API tokens, otherwise tokens revoked since the backup would be valid again. Passwords, public links and open invitations are those of the backup: whatever you have revoked since then, you must revoke again.
 
-Datenbank und Dateien liegen im Volume `dumpit_data`. Halte den Server für die Kopie an, damit sie vollständig ist:
+### Copy the whole volume
+
+Database and files are in the volume `dumpit_data`. Stop the server while copying so that the copy is complete:
 
 ```sh
 docker compose stop dumpit
@@ -132,11 +186,11 @@ docker run --rm -v dumpit_data:/data:ro -v "${PWD}:/backup" alpine tar czf /back
 docker compose start dumpit
 ```
 
-Bewahre die Datei auf einem anderen Gerät auf. Sie enthält alle Daten unverschlüsselt.
+Keep the file on another device. It contains all data unencrypted.
 
-### Kopie des Volumes wiederherstellen
+### Restore the copy of the volume
 
-Das ersetzt alles, was gerade auf dem Server liegt. Die Datei muss `dumpit-backup.tar.gz` heißen und im aktuellen Ordner liegen. Der erste Befehl legt auf einem neuen Server das Volume an.
+This replaces everything on the server. The file must be called `dumpit-backup.tar.gz` and be in the current folder. The first command creates the volume on a new server.
 
 ```sh
 docker compose create
@@ -145,35 +199,48 @@ docker run --rm -v dumpit_data:/data -v "${PWD}:/backup:ro" alpine sh -c "tar tz
 docker compose up -d
 ```
 
-`docker compose down -v` löscht das Volume und damit alle Daten. Ohne `-v` bleiben sie erhalten.
+`docker compose down -v` deletes the volume and with it all data. Without `-v` the data is kept.
 
 ## Update
 
-Vorher ein Backup machen: Eine neue Version stellt die Datenbank um, danach startet die alte Version nicht mehr damit.
+Make a backup first: a new version may convert the database, and the old version cannot start with it afterwards.
 
 ```sh
-git pull
 docker compose pull
 docker compose up -d
 ```
 
-Hast du das Image selbst gebaut, nimm statt der letzten beiden Befehle `docker compose up -d --build`.
+The [release notes](https://github.com/Yezun-hikari/Dump.it/releases) list the changes. The Windows and Android apps do not update themselves: install the new version over the old one.
 
-## Passwort vergessen, ohne E-Mail
+## Forgotten password without e-mail
 
-Der Admin erzeugt in der App in der Verwaltung der Benutzer einen Link und gibt ihn weiter. Er gilt 24 Stunden.
+The admin creates a link in the user administration of the app and passes it on. It is valid for 24 hours.
 
-Hat der Admin selbst das Passwort vergessen, erzeugt dieser Befehl einen Link, der eine Stunde gilt. Am Ende steht die E-Mail-Adresse des Kontos:
+If the admin has forgotten their own password, this command creates a link that is valid for one hour. Put the e-mail address of the account at the end:
 
 ```sh
-docker compose exec dumpit node --input-type=module -e "import { loadConfig } from './src/config.ts'; import { Db } from './src/db.ts'; import { AppContext } from './src/context.ts'; import { createResetLink } from './src/routes/auth.ts'; const app = new AppContext(loadConfig(), new Db('/data')); const user = app.db.get('SELECT id FROM user WHERE email = ?', process.argv[1]); console.log(user ? createResetLink(app, user.id, app.config.publicUrl ?? 'http://localhost:8080', 1) : 'Kein Konto mit dieser Adresse')" admin@example.org
+docker compose exec dumpit node --input-type=module -e "import { loadConfig } from './src/config.ts'; import { Db } from './src/db.ts'; import { AppContext } from './src/context.ts'; import { createResetLink } from './src/routes/auth.ts'; const app = new AppContext(loadConfig(), new Db('/data')); const user = app.db.get('SELECT id FROM user WHERE email = ?', process.argv[1]); console.log(user ? createResetLink(app, user.id, app.config.publicUrl ?? 'http://localhost:8080', 1) : 'No account with this address')" admin@example.org
 ```
 
-Ohne `PUBLIC_URL` beginnt der Link mit `http://localhost:8080`. Ersetze das bei Bedarf durch die Adresse deines Servers.
+Without `PUBLIC_URL` the link starts with `http://localhost:8080`. Replace that with the address of your server if necessary.
 
-## Fehlersuche
+## Build the image yourself
 
-- `docker compose ps` zeigt, ob der Container läuft und `healthy` ist.
-- `docker compose logs dumpit` zeigt Fehlermeldungen.
-- Der Container läuft als Benutzer 1000. Nimmst du statt des Volumes einen eigenen Ordner, braucht dieser Benutzer dort Schreibrechte.
-- Der Datenordner gehört auf eine lokale Platte, SQLite arbeitet auf Netzlaufwerken nicht zuverlässig.
+Only needed if you want to change the code:
+
+```sh
+git clone https://github.com/Yezun-hikari/Dump.it.git
+cd Dump.it
+docker compose up -d --build
+```
+
+To update, run `git pull` and the last command again.
+
+## Troubleshooting
+
+- `docker compose ps` shows whether the container is running and `healthy`.
+- `docker compose logs dumpit` shows error messages.
+- The port is already in use: set another one in `.env`, such as `PORT=8090`.
+- On a phone, `localhost` is the phone itself. Enter the address of the server, such as `http://192.168.1.10:8080`.
+- The container runs as user 1000. If you use a folder of your own instead of the volume, this user needs write access to it.
+- Keep the data folder on a local disk. SQLite is not reliable on network drives.

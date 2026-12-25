@@ -1,8 +1,7 @@
 # Dump.it: architecture and contract
 
 Self-hosted to-do app with the feature set of Todoist. Clients: web (PWA), Windows (Electron), Android (Capacitor).
-Feature reference: `docs/research/*.md`. Everything there is in scope unless listed under "Out of scope".
-Where the research marks UNVERIFIED or CONFLICT, follow its "Suggestion"/"CLONE" note.
+The feature set follows the notes in [research](research), except for what is listed under [Out of scope](#out-of-scope).
 
 ## Packages (npm workspaces, ESM, TypeScript strict, vitest)
 
@@ -56,6 +55,8 @@ todayTasks(tasks, env) / upcomingTasks(tasks, env)
 
 ## Commands
 
+Overview. Exact arguments: [COMMANDS.md](COMMANDS.md).
+
 Names are `<entity>_<verb>`; `args.id` is the target. `*_update` takes only the changed fields.
 
 - task: add, update, move {project_id | section_id | parent_id, order_key?}, reorder {items:[{id, order_key}]}, complete {completed_at?, reset_subtasks?, forever?}, uncomplete, postpone, delete, duplicate {new_ids}, day_reorder
@@ -86,6 +87,8 @@ Every entity row has one scope: `p:<project>`, `w:<workspace>` or `u:<user>`. A 
 
 ## HTTP API (`/api/v1`, JSON, `Authorization: Bearer <token>`)
 
+Overview. Requests and answers in detail: [API.md](API.md).
+
 Errors: `{ "error": { "code", "message" } }`. Bearer tokens only, no cookies, therefore no CSRF.
 
 - `GET /info` (public): name, version, registration open?, features {smtp, ai, push, mail_to_task, public_projects, geocoder}, vapid key
@@ -112,7 +115,9 @@ scrypt or Argon2id from `node:crypto` for passwords. Sessions, API, feed, mail, 
 
 ## Configuration (environment, all optional)
 
-`PORT` 8080, `DATA_DIR` /data, `PUBLIC_URL`, `REGISTRATION` open|invite|closed (default: open until the first user exists, then invite), `MAX_UPLOAD_MB` 100, `SMTP_URL`, `MAIL_FROM`, `IMAP_URL`, `MAIL_ADDRESS`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TRANSCRIBE_MODEL`, `GEOCODER_URL`, `ALLOW_PRIVATE_URLS`, `PUBLIC_PROJECTS` true, `TRUST_PROXY`.
+Meaning of the values: [SELF-HOSTING.md](SELF-HOSTING.md#settings).
+
+`PORT` 8080, `DATA_DIR` /data, `PUBLIC_URL`, `REGISTRATION` open|invite|closed (default: open until the first user exists, then invite), `MAX_UPLOAD_MB` 100, `SMTP_URL`, `MAIL_FROM`, `IMAP_URL`, `MAIL_ADDRESS`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TRANSCRIBE_MODEL`, `GEOCODER_URL`, `ALLOW_PRIVATE_URLS`, `PUBLIC_PROJECTS` true, `TRUST_PROXY`, `LOG_LEVEL` info.
 
 ## Out of scope
 
@@ -121,8 +126,7 @@ Bound to vendor accounts: Google/Outlook OAuth sync (replaced by iCal in and out
 ## Working rules
 
 - UI text in German and English through `apps/web/src/i18n`; no hard-coded text.
-- Code comments and docs in English, README in German.
+- Code comments, README and docs in English.
 - No copied Todoist texts, logos or names.
 - New logic comes with tests. `npm test` and `npm run typecheck` at the root must pass.
-- Stay inside your own files. If the contract blocks you, report it instead of changing `types.ts`.
-- Do not commit; the orchestrator does.
+- `types.ts` is the contract of server and clients. Change it only together with this file.

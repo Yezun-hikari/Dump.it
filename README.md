@@ -55,24 +55,24 @@ The Android app has widgets, sends reminders without Google services and keeps w
 
 ## Quick start
 
-You need Docker with Compose on a 64-bit system (x86 or ARM, for example a Raspberry Pi 4 with a 64-bit OS).
+You need Docker with Compose on a 64-bit system (x86 or ARM, for example a Raspberry Pi 4 with a 64-bit OS). The finished image is downloaded from GitHub, you do not need the source code.
 
-1. Get the files:
+1. Download [compose.yaml](https://raw.githubusercontent.com/Yezun-hikari/Dump.it/main/compose.yaml) into a new folder:
    ```sh
-   git clone https://github.com/Yezun-hikari/Dump.it.git
-   cd Dump.it
+   mkdir dumpit
+   cd dumpit
+   curl -fsSLO https://raw.githubusercontent.com/Yezun-hikari/Dump.it/main/compose.yaml
    ```
+   In Windows PowerShell, write `curl.exe` instead of `curl`.
 2. Start the server:
    ```sh
    docker compose up -d
    ```
 3. Open `http://localhost:8080` and create an account. The first account manages the server. Everybody else needs an invitation after that.
 
-Compose pulls the published image. If it is not available, the image is built from source, which takes a few minutes the first time.
-
 Create the first account right after starting: until then, anyone who can reach the server can do it.
 
-HTTPS, e-mail, AI, backups and updates are covered in [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md) (in German).
+To update, run `docker compose pull` and then `docker compose up -d`. Settings, HTTPS, e-mail, AI and backups are covered in the [self-hosting guide](docs/SELF-HOSTING.md).
 
 ## Features
 
@@ -83,7 +83,7 @@ HTTPS, e-mail, AI, backups and updates are covered in [docs/SELF-HOSTING.md](doc
 - **Offline:** changes work without a connection and are synchronised later
 - **Import and export:** read a Todoist backup or CSV, export your data as JSON or CSV, templates
 - **Calendar:** subscribe to your tasks as an iCal feed, show other iCal calendars
-- **Interfaces:** REST API, webhooks, MCP
+- **Interfaces:** [REST API](docs/API.md), [webhooks](docs/API-MESSAGING.md#webhooks), [MCP](docs/API-ASSISTANT.md#mcp)
 - **Account:** two-factor authentication, overview of signed-in devices
 - **Optional:** place search for reminders, tasks by e-mail, filters and tasks with AI (also locally with Ollama)
 
@@ -132,7 +132,7 @@ DATA_DIR=./data node apps/server/src/main.ts
 | `apps/desktop` | Windows app (Electron) |
 | `apps/mobile` | Android app (Capacitor) |
 
-Structure and rules are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Structure and rules are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the HTTP API in [docs/API.md](docs/API.md). [All documentation](docs/README.md)
 
 ### Release
 

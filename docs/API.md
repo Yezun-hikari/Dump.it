@@ -1,6 +1,6 @@
 # HTTP API
 
-Base path `/api/v1`, JSON in and out, `Authorization: Bearer <token>`. Field names and types: `packages/shared/src/types.ts`. Commands and their arguments: [COMMANDS.md](COMMANDS.md). AI and MCP: [API-ASSISTANT.md](API-ASSISTANT.md).
+Base path `/api/v1`, JSON in and out, `Authorization: Bearer <token>`. Field names and types: `packages/shared/src/types.ts`. Commands and their arguments: [COMMANDS.md](COMMANDS.md). More endpoints: [files, activity, productivity, import, templates, backups](API-CONTENT.md), [notifications, push, calendars, webhooks, mail](API-MESSAGING.md), [AI and MCP](API-ASSISTANT.md).
 
 **Errors**: `{ "error": { "code", "message" } }`
 

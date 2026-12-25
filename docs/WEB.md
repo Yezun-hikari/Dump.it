@@ -23,11 +23,10 @@ React 19 and plain CSS, without router, state or UI library. The same build runs
 - **Pages without a session** (`/public/<token>`) must not use hooks that read the store.
 - **Quick Add window:** `/quick-add` (`?ramble=1`) shows the `quick_add` overlay alone in the frameless window of the desktop shell. `onClose` waits there until the queue is in IndexedDB and then closes the window. The header of the dialog and the strip above it must stay free of other content.
 
-
 ## Data
 
 - Read: `useEntity(type, id)`, `useList(type, where)`, `useSettings()`, `useUser()`, `useUserById(id)`, `useFilterEnv()` for the filter and view functions of `@dumpit/shared`. For direct reads of `getClient().store` depend on `useVersion(...types)`.
-- Write: `dispatch({ type, args }, { toast })`, or a list of commands that belong together. It runs at once, is undoable, shows errors and returns `false` when nothing was changed. Commands: `docs/COMMANDS.md`.
+- Write: `dispatch({ type, args }, { toast })`, or a list of commands that belong together. It runs at once, is undoable, shows errors and returns `false` when nothing was changed. Commands: [COMMANDS.md](COMMANDS.md).
 - REST calls: `api.get/post/…` with `useAction` for the busy state. Completed tasks loaded through REST must be handed to `getClient().remember(type, entities)` before commands can act on them.
 - `project_pref` rows of other members are in the store too: filter by `user_id`. Use `isArchived(id)` from `lib/views.ts`.
 

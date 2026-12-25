@@ -2,7 +2,7 @@ name: dumpit
 
 services:
   dumpit:
-    # Uses the published image. Without access to it, or with "--build", it is built from this folder.
+    # Downloads the published image. "--build" builds it from the source code in this folder instead.
     image: ghcr.io/yezun-hikari/dump.it:latest
     build: .
     restart: unless-stopped

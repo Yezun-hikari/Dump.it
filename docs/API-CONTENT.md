@@ -18,7 +18,7 @@ Supplement to [API.md](API.md); same base path, errors and tokens. Uploads are `
 - A file belongs to the comment, person or team that uses it; before that only its uploader can read it. Files that nothing uses are deleted after 24 hours.
 - PNG, JPEG, GIF, WebP, AVIF, BMP, audio, video and PDF are sent `inline`, everything else (also SVG and HTML) as a download of type `application/octet-stream`.
 - Too large: 400 `limit`.
-- `GET /public/:token` now contains `file` in its comments.
+- The comments in `GET /public/:token` contain `file`.
 
 ## Activity
 
