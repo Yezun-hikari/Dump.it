@@ -43,6 +43,8 @@ const FIXED: Record<string, { title: MessageKey; icon: IconName }> = {
   reporting: { title: 'views.reporting', icon: 'activity' }, productivity: { title: 'views.productivity', icon: 'trophy' },
   notifications: { title: 'views.notifications', icon: 'bell' }, search: { title: 'views.search', icon: 'search' },
   templates: { title: 'views.templates', icon: 'template' }, projects: { title: 'views.projects', icon: 'hash' }, browse: { title: 'views.browse', icon: 'browse' },
+  github: { title: 'github.title', icon: 'issue_open' }, 'github:assigned': { title: 'github.assigned', icon: 'assigned' }, 'github:mentioned': { title: 'github.mentioned', icon: 'comment' },
+  'github:created': { title: 'github.created', icon: 'edit' }, 'github:pulls': { title: 'github.pulls', icon: 'pull' }, 'github:unread': { title: 'github.unread', icon: 'bell' },
 };
 /** Name and icon of a view key or page. Reads the store: use it with `useVersion('project', 'filter', 'label', 'workspace')`. */
 export function viewInfo(view: string): ViewInfo {
@@ -60,6 +62,7 @@ export function viewInfo(view: string): ViewInfo {
     const f = store.get('filter', id);
     return { view, title: f?.name ?? t('views.filter'), icon: 'filter', color: f?.color, exists: !!f };
   }
+  if (kind === 'github') return { view, title: id, icon: 'book', exists: true };
   if (kind === 'workspace') return { view, title: store.get('workspace', id)?.name ?? t('views.workspace'), icon: 'person_2', exists: !!store.get('workspace', id) };
   return { view, title: t('views.not_found'), icon: 'warning', exists: false };
 }

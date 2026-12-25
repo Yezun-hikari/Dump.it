@@ -2,7 +2,7 @@ import { define } from './define.ts';
 
 export default define({
   page: 'Page', page_account: 'Account', page_general: 'General', page_theme: 'Theme', page_sidebar: 'Sidebar', page_navigation: 'Navigation & swiping', page_quick_add: 'Quick add', page_reminders: 'Reminders',
-  page_notifications: 'Notifications', page_productivity: 'Productivity', page_calendars: 'Calendars', page_integrations: 'Integrations', page_backups: 'Import & export', page_desktop: 'Desktop app', page_admin: 'Administration', page_about: 'About Dump.it',
+  page_notifications: 'Notifications', page_productivity: 'Productivity', page_calendars: 'Calendars', page_integrations: 'Integrations', page_github: 'GitHub', page_backups: 'Import & export', page_desktop: 'Desktop app', page_admin: 'Administration', page_about: 'About Dump.it',
   saved: 'Saved', change: 'Change', turn_on: 'Turn on', turn_off: 'Turn off', done: 'Done', create: 'Create', download: 'Download', choose: 'Choose…', reload: 'Refresh', time: 'Time', always: 'always',
   move_up: 'Move {name} up', move_down: 'Move {name} down', last_used: 'Last used: {time}', never_used: 'Not used yet',
   once: 'It is shown only this once. Copy it now.', current_password: 'Current password', wrong_password: 'The password is wrong.', code_needed: 'Enter the code from your authenticator app or a recovery code.',
@@ -82,7 +82,7 @@ export default define({
   sync: 'Synchronisation', synced: 'Everything is up to date. Last synchronised: {time}', sync_pending: ['{n} change waits to be sent.', '{n} changes wait to be sent.'], help: 'Help', show_onboarding: 'Show first steps again',
 }, {
   page: 'Seite', page_account: 'Konto', page_general: 'Allgemein', page_theme: 'Design', page_sidebar: 'Seitenleiste', page_navigation: 'Navigation & Wischen', page_quick_add: 'Schnelleingabe', page_reminders: 'Erinnerungen',
-  page_notifications: 'Benachrichtigungen', page_productivity: 'Produktivität', page_calendars: 'Kalender', page_integrations: 'Integrationen', page_backups: 'Import & Export', page_desktop: 'Desktop-App', page_admin: 'Verwaltung', page_about: 'Über Dump.it',
+  page_notifications: 'Benachrichtigungen', page_productivity: 'Produktivität', page_calendars: 'Kalender', page_integrations: 'Integrationen', page_github: 'GitHub', page_backups: 'Import & Export', page_desktop: 'Desktop-App', page_admin: 'Verwaltung', page_about: 'Über Dump.it',
   saved: 'Gespeichert', change: 'Ändern', turn_on: 'Einschalten', turn_off: 'Ausschalten', done: 'Fertig', create: 'Erstellen', download: 'Herunterladen', choose: 'Auswählen …', reload: 'Aktualisieren', time: 'Uhrzeit', always: 'immer',
   move_up: '{name} nach oben', move_down: '{name} nach unten', last_used: 'Zuletzt benutzt: {time}', never_used: 'Noch nicht benutzt',
   once: 'Das wird nur dieses eine Mal angezeigt. Kopiere es jetzt.', current_password: 'Aktuelles Passwort', wrong_password: 'Das Passwort ist falsch.', code_needed: 'Gib den Code aus deiner Authenticator-App oder einen Wiederherstellungscode ein.',

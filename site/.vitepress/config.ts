@@ -12,6 +12,7 @@ const reference = [
   { text: 'Files, import, backups', link: '/API-CONTENT' },
   { text: 'Notifications, calendars, webhooks', link: '/API-MESSAGING' },
   { text: 'AI and MCP', link: '/API-ASSISTANT' },
+  { text: 'GitHub', link: '/API-GITHUB' },
   { text: 'Commands', link: '/COMMANDS' },
 ];
 
@@ -81,6 +82,7 @@ export default defineConfig({
           { text: 'Tasks and dates', link: '/guide/tasks' },
           { text: 'Filters', link: '/guide/filters' },
           { text: 'Working together', link: '/guide/collaboration' },
+          { text: 'GitHub', link: '/guide/github' },
           { text: 'Apps', link: '/guide/apps' },
           { text: 'Keyboard shortcuts', link: '/guide/shortcuts' },
         ],
