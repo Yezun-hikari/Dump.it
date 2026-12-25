@@ -1,5 +1,7 @@
 {
   "extends": "electron-builder.json",
   "directories": { "output": "test/release" },
+  "mac": { "target": { "target": "dir", "arch": "universal" } },
+  "win": { "target": "dir" },
   "files": ["src", "assets/*.{ico,png}", { "from": "test/stub", "to": "web" }]
 }

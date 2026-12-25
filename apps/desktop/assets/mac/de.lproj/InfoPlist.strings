@@ -1,0 +1,2 @@
+NSMicrophoneUsageDescription = "Dump.it nimmt auf, was du diktierst, und deine Sprachkommentare.";
+NSLocalNetworkUsageDescription = "Dump.it verbindet sich mit deinem Server, wenn er in deinem Heimnetz läuft.";

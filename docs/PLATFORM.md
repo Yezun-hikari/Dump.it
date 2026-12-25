@@ -24,14 +24,14 @@ The session is kept in `localStorage`, tasks and unsent commands in IndexedDB: t
 | `kind`, `version`, `device_id` | `device_id` is a UUID made at the first start. It is compared with `UserSettings.urgent_device_id` |
 | `openExternal(url)` | Opens the system browser. Accept only `http:`, `https:`, `mailto:` and `tel:` |
 | `notify(n)` | Shows a notification at once. Same `tag` = replace. Click: show the app and emit `open` with `n.route` |
-| `requestNotificationPermission()` | Resolves to true when notifications (Android: also exact alarms) are allowed |
+| `requestNotificationPermission()` | Resolves to true when notifications (Android: also exact alarms) are allowed. Desktop: always true; macOS asks the user itself |
 | `scheduleReminders(list)` | Complete list for the next 30 days, at most 200 entries, sorted by time. It replaces the former one: cancel what is missing. Keep it on disk and set the alarms again after a reboot. Called after every relevant change and with `[]` on logout |
 | `requestLocationPermission?()` | Asks for the position in the background. Called when a reminder at a place is added |
 | `scheduleLocationReminders?(list)` | Complete list of reminders at places, replaces the former one. Called with `[]` on logout |
 | `setBadge(count)` | Open tasks of the Today view, 0 = none |
 | `updateWidget?(data)` | See `WidgetData`. Keep the last value on disk; the widget must work without the app. Called with empty `views` on logout |
-| `getGlobalShortcuts?`, `setGlobalShortcut?` | Desktop: `quick_add`, `ramble`, `toggle_app`. The shell stores them. `false` = already in use, nothing changed |
-| `getAutostart?`, `setAutostart?` | Desktop: start with the system, optionally minimised to the tray |
+| `getGlobalShortcuts?`, `setGlobalShortcut?` | Desktop: `quick_add`, `ramble`, `toggle_app`. The shell stores them. `false` = already in use, nothing changed. The defaults differ on macOS, which uses `Control+Space` itself |
+| `getAutostart?`, `setAutostart?` | Desktop: start with the system, optionally minimised to the tray. On macOS `minimized` is kept in `settings.json`, because a login item has no arguments |
 | `openWindow?(route)` | Opens a second window at `/#<route>` |
 | `saveFile?(name, blob)` | Only where a download link does not work (Android web view) |
 | `on(event, listener)` | See below. Events before the first listener are queued and then delivered |

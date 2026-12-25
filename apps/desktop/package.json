@@ -2,7 +2,7 @@
   "name": "dumpit-desktop",
   "productName": "Dump.it",
   "version": "0.1.0",
-  "description": "Dump.it for Windows",
+  "description": "Dump.it desktop app",
   "author": "Dump.it",
   "private": true,
   "type": "module",
@@ -12,8 +12,8 @@
     "start": "electron .",
     "test": "node --test test/lib.test.js",
     "typecheck": "tsc",
-    "dist": "node scripts/check-web.js && electron-builder --win",
-    "smoke": "electron-builder --win --dir -c test/stub-builder.json && node test/smoke.js test/release/win-unpacked/Dump.it.exe"
+    "dist": "node scripts/check-web.js && electron-builder",
+    "smoke": "electron-builder -c test/stub-builder.json && node test/smoke.js"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

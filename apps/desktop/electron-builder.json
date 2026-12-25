@@ -13,6 +13,22 @@
     "enableNodeOptionsEnvironmentVariable": false,
     "onlyLoadAppFromAsar": true
   },
+  "mac": {
+    "target": { "target": "dmg", "arch": "universal" },
+    "icon": "assets/mac/icon.png",
+    "category": "public.app-category.productivity",
+    "identity": "-",
+    "hardenedRuntime": false,
+    "notarize": false,
+    "protocols": { "name": "Dump.it", "schemes": ["dumpit"] },
+    "extraResources": [{ "from": "assets/mac/de.lproj", "to": "de.lproj" }],
+    "extendInfo": {
+      "NSMicrophoneUsageDescription": "Dump.it records what you dictate and your voice comments.",
+      "NSLocalNetworkUsageDescription": "Dump.it connects to your server when it runs in your home network.",
+      "NSUserNotificationAlertStyle": "alert"
+    }
+  },
+  "dmg": { "artifactName": "Dump.it.${ext}" },
   "win": { "target": ["nsis", "zip"], "icon": "assets/icon.ico", "artifactName": "Dump.it-portable.${ext}" },
   "nsis": {
     "oneClick": true,

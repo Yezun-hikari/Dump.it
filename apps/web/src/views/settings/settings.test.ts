@@ -20,8 +20,10 @@ test('QR code', async () => {
 });
 
 test('global shortcuts', () => {
-  const press = (code: string, key: string, ...modifiers: ('ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey')[]) =>
-    accelerator({ code, key, ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, ...Object.fromEntries(modifiers.map((m) => [m, true])) });
+  type Modifier = 'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey';
+  const pressOn = (mac: boolean) => (code: string, key: string, ...modifiers: Modifier[]) =>
+    accelerator({ code, key, ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, ...Object.fromEntries(modifiers.map((m) => [m, true])) }, mac);
+  const press = pressOn(false);
   expect(press('KeyA', 'A', 'ctrlKey', 'shiftKey')).toBe('CommandOrControl+Shift+A');
   expect(press('KeyY', 'z', 'ctrlKey')).toBe('CommandOrControl+Z'); // German keyboard
   expect(press('KeyQ', '@', 'ctrlKey', 'altKey')).toBe('CommandOrControl+Alt+Q');
@@ -29,6 +31,10 @@ test('global shortcuts', () => {
   expect(press('KeyA', 'a')).toBeNull();
   expect(press('KeyA', 'A', 'shiftKey')).toBeNull();
   expect(press('ControlLeft', 'Control', 'ctrlKey')).toBeNull();
+  const pressMac = pressOn(true); // Command and Control are two different keys there
+  expect(pressMac('KeyK', 'k', 'ctrlKey', 'metaKey')).toBe('Command+Control+K');
+  expect(pressMac('Space', ' ', 'ctrlKey')).toBe('Control+Space');
+  expect(pressMac('KeyR', '®', 'altKey', 'metaKey')).toBe('Command+Alt+R');
 });
 
 test('morning and evening', () => {

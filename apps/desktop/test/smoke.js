@@ -1,19 +1,22 @@
-// Runs the packaged app with its own user data folder. Usage: node test/smoke.js <Dump.it.exe> [--real]
+// Runs the packaged app with its own user data folder. Usage: node test/smoke.js [<Dump.it.exe>] [--real]
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { _electron } from 'playwright-core';
+import { DEFAULT_SHORTCUTS } from '../src/lib.js';
 
-const exe = resolve(process.argv[2] ?? '');
+const MAC = process.platform === 'darwin';
+const exe = resolve(process.argv.slice(2).find((a) => !a.startsWith('--'))
+  ?? `test/release/${MAC ? 'mac-universal/Dump.it.app/Contents/MacOS/Dump.it' : 'win-unpacked/Dump.it.exe'}`);
 const real = process.argv.includes('--real'); // the page is the web app instead of test/stub
-// Electron creates both for its notifications. An installed Dump.it keeps its own.
+// On Windows Electron creates both for its notifications. An installed Dump.it keeps its own.
 const startMenu = join(process.env.APPDATA ?? '', 'Microsoft/Windows/Start Menu/Programs/Dump.it.lnk');
 const activator = 'HKCU\\Software\\Classes\\CLSID\\{0B0C1F0E-6C0B-4B7E-9C55-0D7B5A1F2E64}';
-if (existsSync(startMenu)) throw new Error('Dump.it is installed here; the test would change its Start menu entry');
-const data = mkdtempSync(join(tmpdir(), 'dumpit-smoke-'));
+if (!MAC && existsSync(startMenu)) throw new Error('Dump.it is installed here; the test would change its Start menu entry');
+const data = mkdtempSync(join(MAC ? realpathSync(tmpdir()) : tmpdir(), 'dumpit-smoke-'));
 const launch = (/** @type {string[]} */ ...args) =>
   _electron.launch({ executablePath: exe, args: [`--user-data-dir=${data}`, ...args], timeout: 20_000 });
 async function until(/** @type {() => Promise<unknown>} */ probe, /** @type {string} */ what) {
@@ -87,6 +90,16 @@ try {
     assert.equal(await toastCount(), 3); // with the snoozed one
     step('missed reminder fires on resume');
 
+    if (MAC) {
+      await app.evaluate(({ app: a, BrowserWindow }) => { BrowserWindow.getAllWindows()[0]?.close(); a.emit('activate', {}, false); });
+      assert.equal(await visible(), true);
+      await app.evaluate(({ app: a }) => { a.emit('open-url', {}, 'dumpit://inbox'); });
+      await until(async () => JSON.stringify(await events()).includes('dumpit://inbox'), 'open-url');
+      await calls('dumpitNative.setBadge(3)');
+      assert.equal(await app.evaluate(({ app: a }) => a.getBadgeCount()), 3);
+      step('Dock click, link while running, Dock badge');
+    }
+
     const failed = await app.evaluate(async ({ Notification }) => {
       Notification.prototype.show = /** @type {any} */ (globalThis).realShow;
       const toast = new Notification({ id: 'smoke', title: 'Dump.it', body: 'Smoke test' });
@@ -112,13 +125,13 @@ try {
 
   await calls('dumpitNative.setBadge(7)');
   const defaults = await calls('dumpitNative.getGlobalShortcuts()');
-  assert.deepEqual(defaults, { quick_add: 'Control+Space', ramble: 'Alt+Shift+R', toggle_app: 'Super+Alt+S' });
+  assert.deepEqual(defaults, DEFAULT_SHORTCUTS);
   console.log('registered', await app.evaluate(({ globalShortcut }, list) => list.map((a) => globalShortcut.isRegistered(a)), Object.values(defaults)));
   assert.equal(await calls(`dumpitNative.setGlobalShortcut('quick_add', 'Control+Alt+Shift+F11')`), true);
   assert.equal(await calls(`dumpitNative.setGlobalShortcut('ramble', 'Control+Alt+Shift+F11')`), false);
   assert.equal(await calls(`dumpitNative.setGlobalShortcut('ramble', 'Q')`), false);
   assert.equal(await calls(`dumpitNative.setGlobalShortcut('toggle_app', null)`), true);
-  assert.deepEqual(await calls('dumpitNative.getGlobalShortcuts()'), { quick_add: 'Control+Alt+Shift+F11', ramble: 'Alt+Shift+R', toggle_app: null });
+  assert.deepEqual(await calls('dumpitNative.getGlobalShortcuts()'), { quick_add: 'Control+Alt+Shift+F11', ramble: DEFAULT_SHORTCUTS.ramble, toggle_app: null });
   step('shortcuts, conflict, badge');
 
   const quickAdd = app.waitForEvent('window');
@@ -172,7 +185,9 @@ try {
 } finally {
   await app.evaluate(({ app: a }) => a.quit()).catch(() => {});
   await app.close().catch(() => {});
-  rmSync(startMenu, { force: true });
-  spawnSync('reg', ['delete', activator, '/f'], { stdio: 'ignore' });
+  if (!MAC) {
+    rmSync(startMenu, { force: true });
+    spawnSync('reg', ['delete', activator, '/f'], { stdio: 'ignore' });
+  }
   rmSync(data, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
