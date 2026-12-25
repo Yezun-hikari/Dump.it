@@ -143,3 +143,7 @@ Set the version in the `package.json` of `apps/server`, `apps/desktop` and `apps
 The files have the same names in every release, so the download links above always lead to the latest version.
 
 A properly signed APK needs the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Without them only `Dump.it-debug.apk` with a test key is built, and the APK link above leads nowhere. Keep a copy of the keystore outside the repository: without it, installed apps can no longer be updated.
+
+## License
+
+[MIT](LICENSE)
