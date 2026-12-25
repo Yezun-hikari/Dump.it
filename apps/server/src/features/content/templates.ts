@@ -5,38 +5,8 @@ import { getVisible } from '../../access.ts';
 import { now } from '../../db.ts';
 import { invalid, notFound } from '../../errors.ts';
 import { body, type IdParams, oneOf, query, str } from '../../http.ts';
-import { GALLERY, type GalleryItem } from './gallery.ts';
+import { GALLERY, inLanguage } from './gallery.ts';
 import { command, importAsProject, importInto } from './transfer.ts';
-
-const cells = (...values: (string | number)[]) => values.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(',');
-
-/**
- * Plain text of the gallery as CSV. `# Section`, one task per line with two spaces per level, `> description` of the line
- * before. Behind a task ` | p1` and ` | every friday`.
- */
-export function toCsv(text: string, lang: Lang): string {
-  const rows: (string | number)[][] = [];
-  for (const line of text.split('\n')) {
-    const content = line.trim();
-    if (!content) continue;
-    if (content.startsWith('# ')) rows.push(['section', content.slice(2), '', '', '', '', '']);
-    else if (content.startsWith('> ')) rows.at(-1)![2] = content.slice(2);
-    else {
-      const [name = '', ...options] = content.split(' | ');
-      const priority = options.find((o) => /^p[1-4]$/.test(o))?.[1] ?? 4;
-      const date = options.find((o) => !/^p[1-4]$/.test(o)) ?? '';
-      rows.push(['task', name, '', priority, 1 + (line.length - line.trimStart().length) / 2, date, lang]);
-    }
-  }
-  return [cells('TYPE', 'CONTENT', 'DESCRIPTION', 'PRIORITY', 'INDENT', 'DATE', 'DATE_LANG'), ...rows.map((r) => cells(...r))].join('\n');
-}
-
-/** One language of a gallery entry, ready to show and to use. */
-const inLanguage = (item: GalleryItem, lang: Lang) => ({
-  id: item.id, kind: item.projects.length > 1 ? 'setup' : 'project', category: item.category, color: item.projects[0]!.color, layout: item.projects[0]!.layout ?? 'list', ...item[lang],
-  projects: item.projects.map((p) => ({ name: p[lang].name, color: p.color, layout: p.layout ?? 'list' as const, csv: toCsv(p[lang].tasks, lang) })),
-  labels: item.labels?.[lang] ?? [], filters: item.filters?.[lang] ?? [],
-});
 
 /** Templates must not contain who wrote something; people can be assigned only within a team. */
 function anonymous(store: Store, team: boolean): Store {

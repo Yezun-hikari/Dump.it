@@ -1,5 +1,16 @@
 # Documentation
 
+Easier to read, with search: [yezun.de/Dump.it](https://yezun.de/Dump.it/)
+
+## Using Dump.it
+
+- [Getting started](guide/getting-started.md)
+- [Tasks and dates](guide/tasks.md): quick add, dates, repeating tasks
+- [Filters](guide/filters.md)
+- [Working together](guide/collaboration.md): sharing, roles, teams
+- [Apps](guide/apps.md): web, Windows, Android, calendars
+- [Keyboard shortcuts](guide/shortcuts.md)
+
 ## Running a server
 
 - [Self-hosting](SELF-HOSTING.md): install, settings, HTTPS, e-mail, AI, backup, update

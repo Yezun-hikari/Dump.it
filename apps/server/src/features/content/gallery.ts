@@ -9,7 +9,7 @@ export interface GalleryItem {
   filters?: Record<Lang, [name: string, query: string][]>;
 }
 
-/** Format of `tasks`: see toCsv() in templates.ts. Both languages must have the same lines. */
+/** Format of `tasks`: see toCsv() below. Both languages must have the same lines. */
 export const GALLERY: GalleryItem[] = [
   {
     id: 'moving', category: 'home',
@@ -685,3 +685,33 @@ Portfolio aktualisieren | alle 3 Monate` },
     ],
   },
 ];
+
+const cells = (...values: (string | number)[]) => values.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(',');
+
+/**
+ * Plain text of the gallery as CSV. `# Section`, one task per line with two spaces per level, `> description` of the line
+ * before. Behind a task ` | p1` and ` | every friday`.
+ */
+function toCsv(text: string, lang: Lang): string {
+  const rows: (string | number)[][] = [];
+  for (const line of text.split('\n')) {
+    const content = line.trim();
+    if (!content) continue;
+    if (content.startsWith('# ')) rows.push(['section', content.slice(2), '', '', '', '', '']);
+    else if (content.startsWith('> ')) rows.at(-1)![2] = content.slice(2);
+    else {
+      const [name = '', ...options] = content.split(' | ');
+      const priority = options.find((o) => /^p[1-4]$/.test(o))?.[1] ?? 4;
+      const date = options.find((o) => !/^p[1-4]$/.test(o)) ?? '';
+      rows.push(['task', name, '', priority, 1 + (line.length - line.trimStart().length) / 2, date, lang]);
+    }
+  }
+  return [cells('TYPE', 'CONTENT', 'DESCRIPTION', 'PRIORITY', 'INDENT', 'DATE', 'DATE_LANG'), ...rows.map((r) => cells(...r))].join('\n');
+}
+
+/** One language of a gallery entry, ready to show and to use. */
+export const inLanguage = (item: GalleryItem, lang: Lang) => ({
+  id: item.id, kind: item.projects.length > 1 ? 'setup' : 'project', category: item.category, color: item.projects[0]!.color, layout: item.projects[0]!.layout ?? 'list', ...item[lang],
+  projects: item.projects.map((p) => ({ name: p[lang].name, color: p.color, layout: p.layout ?? 'list' as const, csv: toCsv(p[lang].tasks, lang) })),
+  labels: item.labels?.[lang] ?? [], filters: item.filters?.[lang] ?? [],
+});

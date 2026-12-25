@@ -1,3 +1,4 @@
+import { DEMO } from '../lib/demo.ts';
 import { errorText, useSyncStatus } from '../lib/hooks.ts';
 import { t } from '../i18n/index.ts';
 import { openOverlay } from '../lib/overlays.ts';
@@ -10,11 +11,15 @@ import { Button, Dialog, Icon } from '../ui/index.ts';
 /** Set by main.tsx when a new version was installed in the background. */
 export const updateReady = createValue<{ apply(): void } | null>(null);
 
+const demoNote = createValue(DEMO);
+
 export function StatusBanners() {
   const { online, error, pending, failed } = useSyncStatus();
   const update = updateReady.use();
+  const demo = demoNote.use();
   return (
     <div role="status" className="banners">
+      {demo && <p className="banner"><Icon name="info" size={18} />{t('shell.demo')}<a href="https://yezun.de/Dump.it/guide/getting-started">{t('shell.demo_install')}</a><Button variant="ghost" onClick={() => demoNote.set(false)}>{t('common.close')}</Button></p>}
       {!online ? <p className="banner"><Icon name="offline" size={18} />{pending ? t('shell.offline_pending', { n: pending }) : t('shell.offline')}</p>
         : error && <p className="banner banner-warning"><Icon name="warning" size={18} />{t('shell.sync_error')}<Button variant="ghost" onClick={() => { void getClient().sync(); }}>{t('common.retry')}</Button></p>}
       {failed.length > 0 && <p className="banner banner-warning"><Icon name="warning" size={18} />{t('shell.sync_failed', { n: failed.length })}<Button variant="ghost" onClick={() => openOverlay('sync_failed')}>{t('shell.sync_details')}</Button></p>}

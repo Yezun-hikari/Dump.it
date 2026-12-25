@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-demo/
 *.log
 /data/
 .env
@@ -11,3 +12,4 @@ local.properties
 test-results/
 playwright-report/
 graphify-out/
+site/.vitepress/cache/

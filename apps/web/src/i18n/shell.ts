@@ -12,6 +12,7 @@ export default define({
   logout_title: 'Discard unsent changes?', logout_text: ['{n} change has not reached the server yet. It is lost when you log out.', '{n} changes have not reached the server yet. They are lost when you log out.'],
   logout_discard: 'Discard and log out',
 
+  demo: 'Demo with sample data. Everything stays in this browser tab and starts again when you reload.', demo_install: 'Install your own server',
   offline: 'You are offline. Changes are kept and sent later.', offline_pending: ['Offline. {n} change waits to be sent.', 'Offline. {n} changes wait to be sent.'],
   sync_error: 'Synchronisation failed. Trying again soon.', sync_failed: ['{n} change was not accepted', '{n} changes were not accepted'], sync_details: 'Details',
   sync_failed_title: 'Changes that were not accepted', sync_failed_text: 'The server did not accept these changes and they have been reverted here. Copy what you still need.', sync_copy: 'Copy all', sync_discard: 'Discard list',
@@ -49,6 +50,7 @@ export default define({
   logout_title: 'Nicht gesendete Änderungen verwerfen?', logout_text: ['{n} Änderung ist noch nicht auf dem Server. Sie geht beim Abmelden verloren.', '{n} Änderungen sind noch nicht auf dem Server. Sie gehen beim Abmelden verloren.'],
   logout_discard: 'Verwerfen und abmelden',
 
+  demo: 'Demo mit Beispieldaten. Alles bleibt in diesem Browser-Tab und beginnt beim Neuladen von vorn.', demo_install: 'Eigenen Server einrichten',
   offline: 'Du bist offline. Änderungen werden gespeichert und später gesendet.', offline_pending: ['Offline. {n} Änderung wartet auf das Senden.', 'Offline. {n} Änderungen warten auf das Senden.'],
   sync_error: 'Synchronisieren fehlgeschlagen. Neuer Versuch in Kürze.', sync_failed: ['{n} Änderung wurde nicht angenommen', '{n} Änderungen wurden nicht angenommen'], sync_details: 'Details',
   sync_failed_title: 'Nicht angenommene Änderungen', sync_failed_text: 'Der Server hat diese Änderungen nicht angenommen, sie wurden hier zurückgenommen. Kopiere, was du noch brauchst.', sync_copy: 'Alle kopieren', sync_discard: 'Liste verwerfen',

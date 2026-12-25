@@ -26,8 +26,14 @@ function precache(): Plugin {
   };
 }
 
-export default defineConfig({
-  test: { css: { include: /theme\.css/ } },
-  plugins: [react(), precache()],
-  server: { port: 5173, strictPort: true, proxy: { '/api': { target: process.env.DUMPIT_SERVER ?? 'http://localhost:8080', ws: true } } },
+/** `--mode demo`: another entry that simulates the server, and no manifest, because the demo is not meant to be installed. */
+const demo = (): Plugin => ({
+  name: 'dumpit-demo',
+  transformIndexHtml: { order: 'pre', handler: (html) => html.replace('/src/main.tsx', '/src/demo/main.ts').replace(/\s*<link rel="manifest"[^>]*>/, '') },
 });
+
+export default defineConfig(({ mode }) => ({
+  test: { css: { include: /theme\.css/ } },
+  plugins: [react(), ...(mode === 'demo' ? [demo()] : [precache()])],
+  server: { port: 5173, strictPort: true, proxy: { '/api': { target: process.env.DUMPIT_SERVER ?? 'http://localhost:8080', ws: true } } },
+}));

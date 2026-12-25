@@ -8,6 +8,8 @@
 
 Tasks, projects and teams on your own server. In the browser, on Windows and on Android.
 
+**[Try the demo](https://yezun.de/Dump.it/demo/)** · **[Documentation](https://yezun.de/Dump.it/)**
+
 [![CI](https://github.com/Yezun-hikari/Dump.it/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yezun-hikari/Dump.it/actions/workflows/ci.yml) [![Latest version](https://img.shields.io/github/v/release/Yezun-hikari/Dump.it?label=version&color=017c59)](https://github.com/Yezun-hikari/Dump.it/releases/latest)
 
 <a href="https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-Setup.exe"><img src="docs/images/download-windows.svg" height="56" alt="Download Dump.it for Windows"></a> <a href="https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it.apk"><img src="docs/images/download-android.svg" height="56" alt="Download Dump.it for Android"></a> <a href="https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-portable.zip"><img src="docs/images/download-portable.svg" height="56" alt="Download the portable Windows version"></a> <a href="#quick-start"><img src="docs/images/download-server.svg" height="56" alt="Quick start for the server"></a>
@@ -132,7 +134,7 @@ DATA_DIR=./data node apps/server/src/main.ts
 | `apps/desktop` | Windows app (Electron) |
 | `apps/mobile` | Android app (Capacitor) |
 
-Structure and rules are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the HTTP API in [docs/API.md](docs/API.md). [All documentation](docs/README.md)
+Structure and rules are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the HTTP API in [docs/API.md](docs/API.md). [All documentation](https://yezun.de/Dump.it/)
 
 ### Release
 

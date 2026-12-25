@@ -4,6 +4,7 @@ import './styles/theme.css';
 import './styles/base.css';
 import './styles/ui.css';
 import './styles/shell.css';
+import { DEMO } from './lib/demo.ts';
 import { platform } from './lib/platform.ts';
 import { normalizeLocation } from './lib/router.ts';
 import { startSession } from './lib/session.ts';
@@ -11,13 +12,13 @@ import { applyLook, deviceLook } from './lib/theme.ts';
 import { App } from './shell/App.tsx';
 import { updateReady } from './shell/status.tsx';
 
-normalizeLocation();
+if (!DEMO) normalizeLocation();
 applyLook(deviceLook.get());
 void startSession();
 createRoot(document.getElementById('root')!).render(<App />);
 
 // The shells bring their own files. Without HTTPS browsers have no service worker.
-if (import.meta.env.PROD && !platform.native && 'serviceWorker' in navigator) {
+if (import.meta.env.PROD && !DEMO && !platform.native && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').then((registration) => {
     const offer = (worker: ServiceWorker | null) => {
       if (!worker || !navigator.serviceWorker.controller) return; // the first installation is no update

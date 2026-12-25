@@ -1,11 +1,12 @@
 import { getLang } from '../i18n/index.ts';
 import { api, apiUrl, configureApi } from './api.ts';
 import { memoryDb, openIdb } from './db.ts';
+import { DEMO } from './demo.ts';
 import { platform } from './platform.ts';
 import { getRoute } from './router.ts';
 import type { SyncResponse } from '@dumpit/shared';
 import { createValue, readLocal, writeLocal } from './store.ts';
-import { SyncClient, watchServer } from './sync.ts';
+import { leader, SyncClient, watchServer } from './sync.ts';
 
 /** `token` null with a `user_id` = session expired: local data and unsent changes wait for the next login. */
 interface Stored { server: string; token: string | null; user_id: string | null }
@@ -53,7 +54,7 @@ export async function startSession(): Promise<void> {
 async function activate() {
   const { token, user_id, server } = stored as { token: string; user_id: string; server: string };
   const name = `dumpit:${server}:${user_id}`;
-  const db = await openIdb(name).catch((e: unknown) => {
+  const db = DEMO ? memoryDb() : await openIdb(name).catch((e: unknown) => {
     console.error('IndexedDB is not available, working without offline storage', e);
     return memoryDb();
   });
@@ -68,6 +69,7 @@ async function activate() {
   session.set({ phase: 'active', client });
   void client.sync();
   if (isQuickAddWindow()) return; // short-lived: it must not become the leader
+  if (DEMO) return leader.set(true); // nothing changes on the simulated server by itself
   const url = new URL(apiUrl('/ws'), location.href);
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
   watcher = watchServer({ url: url.href, token, name, onChanged: () => { void client.sync(); } });

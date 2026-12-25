@@ -1,0 +1,20 @@
+/* Colours of the app, see apps/web/src/styles/theme.css. */
+:root {
+  --vp-c-brand-1: #017956;
+  --vp-c-brand-2: #017c59;
+  --vp-c-brand-3: #017c59;
+  --vp-c-brand-soft: rgb(1 124 89 / 12%);
+  --vp-button-brand-hover-bg: #006c4d;
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+}
+.dark {
+  --vp-c-brand-1: #73c19f;
+  --vp-c-brand-2: #64b895;
+  --vp-c-brand-3: #64b895;
+  --vp-c-brand-soft: rgb(100 184 149 / 16%);
+  --vp-button-brand-text: #02130c;
+  --vp-button-brand-hover-text: #02130c;
+  --vp-button-brand-hover-bg: #77cba8;
+}
+.vp-doc img { border: 1px solid var(--vp-c-divider); border-radius: 8px; }
+.vp-doc kbd { padding: 1px 6px; border: 1px solid var(--vp-c-divider); border-bottom-width: 2px; border-radius: 5px; background: var(--vp-c-bg-soft); font: 0.85em var(--vp-font-family-mono); }

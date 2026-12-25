@@ -14,6 +14,9 @@ React 19 and plain CSS, without router, state or UI library. The same build runs
 | `src/i18n` | one file per feature area, English and German |
 | `src/styles` | `theme.css` (colours), `base.css`, `ui.css`, `shell.css`; new features add their own file and import it in their view |
 | `public` | service worker, manifest, icons |
+| `src/demo` | the [demo](https://yezun.de/Dump.it/demo/): sample data and a server that runs in the browser |
+
+`npm run build:demo -w @dumpit/web` builds the demo into `dist-demo`. It has its own entry, so nothing of it is in the normal build. A new REST endpoint that a page needs must also be answered in `src/demo/server.ts`; without that the demo says that it needs a real server.
 
 ## Adding features
 

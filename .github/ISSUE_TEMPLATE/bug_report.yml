@@ -1,0 +1,60 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search the [existing issues](https://github.com/Yezun-hikari/Dump.it/issues?q=is%3Aissue) first. English and German are both fine.
+
+        **Security problem?** Do not report it here, see the [security policy](https://github.com/Yezun-hikari/Dump.it/security/policy).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens?
+      description: Also say what you expected instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be reproduced?
+      placeholder: |
+        1. Open a project
+        2. Press Q and type "…"
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: place
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options:
+        - Web browser
+        - Windows app
+        - Android app
+        - Server or installation
+        - Demo page
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "Settings → About Dump.it shows the version of server and app."
+      placeholder: Server 0.1.0, app 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and system
+      placeholder: Firefox 150 on Windows 11, server on a Raspberry Pi 4
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server log
+      description: "Output of `docker compose logs dumpit --tail 50`. Remove addresses, passwords and tokens first."
+      render: text

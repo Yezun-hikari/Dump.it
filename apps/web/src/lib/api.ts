@@ -1,3 +1,5 @@
+import { DEMO } from './demo.ts';
+
 /** Error of a server call. `status` 0 with code `network` means that no answer arrived. */
 export class ApiError extends Error {
   readonly status: number;
@@ -13,7 +15,7 @@ export class ApiError extends Error {
 type Query = Record<string, string | number | boolean | null | undefined>;
 interface RequestOptions { query?: Query; body?: unknown; signal?: AbortSignal; timeout?: number }
 
-const config = { server: '', token: null as string | null, onUnauthorized: () => {}, client: 'web' as string };
+const config = { server: '', token: null as string | null, onUnauthorized: () => {}, client: 'web' as string, fetch: (url: string, init: RequestInit): Promise<Response> => fetch(url, init) };
 
 /** `server` is an origin (optionally with a path) without trailing slash; '' = same origin as the page. */
 export function configureApi(next: Partial<typeof config>): void { Object.assign(config, next); }
@@ -42,7 +44,7 @@ export function apiUrl(path: string, query?: Query): string {
 }
 
 /** The server's web address, for links that other people open. */
-export function publicUrl(): string { return config.server || location.origin; }
+export function publicUrl(): string { return config.server || location.origin + import.meta.env.BASE_URL.replace(/\/$/, ''); }
 
 async function send(method: string, path: string, { query, body, signal, timeout = 30_000 }: RequestOptions = {}): Promise<Response> {
   const headers: Record<string, string> = { 'X-Dumpit-Client': config.client };
@@ -53,7 +55,7 @@ async function send(method: string, path: string, { query, body, signal, timeout
   const limit = AbortSignal.timeout(timeout);
   let res: Response;
   try {
-    res = await fetch(apiUrl(path, query), {
+    res = await config.fetch(apiUrl(path, query), {
       method, headers, signal: signal ? AbortSignal.any([signal, limit]) : limit,
       ...(body === undefined ? {} : { body: raw ? (body as BodyInit) : JSON.stringify(body) }),
     });
@@ -98,6 +100,7 @@ export const api = {
 
 /** Upload that reports its progress (0 to 1), which `fetch` cannot. */
 export function uploadFile<T>(path: string, file: File, options: { signal: AbortSignal; onProgress(share: number): void }): Promise<T> {
+  if (DEMO) return Promise.reject(new ApiError(501, 'demo', 'Not available in the demo'));
   return new Promise((resolve, reject) => {
     const form = new FormData();
     form.append('file', file, file.name);

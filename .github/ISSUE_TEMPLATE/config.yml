@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://yezun.de/Dump.it/
+    about: Installation, settings, filters, API
+  - name: Troubleshooting for the server
+    url: https://yezun.de/Dump.it/SELF-HOSTING#troubleshooting
+    about: Container does not start, phone does not connect, port is in use
+  - name: Report a security problem
+    url: https://github.com/Yezun-hikari/Dump.it/security/advisories/new
+    about: Private, only visible to the maintainer

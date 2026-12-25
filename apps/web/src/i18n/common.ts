@@ -8,6 +8,7 @@ export default define({
   key_ctrl: 'Ctrl', key_shift: 'Shift', key_delete: 'Del', key_then: 'then',
   external_link: 'opens in a new window',
 
+  error_demo: 'This needs a real server and is not part of the demo.',
   error_network: 'No connection to the server.',
   error_bad_response: 'This address does not answer like a Dump.it server.',
   error_not_found: 'This item no longer exists.',
@@ -33,6 +34,7 @@ export default define({
   key_ctrl: 'Strg', key_shift: 'Umschalt', key_delete: 'Entf', key_then: 'dann',
   external_link: 'öffnet ein neues Fenster',
 
+  error_demo: 'Das braucht einen echten Server und ist nicht Teil der Demo.',
   error_network: 'Keine Verbindung zum Server.',
   error_bad_response: 'Unter dieser Adresse antwortet kein Dump.it-Server.',
   error_not_found: 'Dieses Element gibt es nicht mehr.',
