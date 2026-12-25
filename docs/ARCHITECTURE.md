@@ -51,6 +51,7 @@ todayTasks(tasks, env) / upcomingTasks(tasks, env)
 //               COMMANDS: list of names; defaultSettings(user_id, lang, tz): UserSettings; can(role, action): boolean
 // csv.ts        exportProjectCsv(store, project_id, opts): string; csvToCommands(csv, target, ctx): Command[]
 // karma.ts      LEVELS, POINTS, level(points)
+// github.ts     types and limits of /api/v1/github, no logic
 ```
 
 ## Commands
@@ -106,22 +107,23 @@ Errors: `{ "error": { "code", "message" } }`. Bearer tokens only, no cookies, th
 - webhooks: `GET/POST/DELETE /webhooks`; HMAC-SHA256 header `X-Dumpit-Hmac-SHA256`
 - mail: `GET/POST/DELETE /mail-addresses`
 - AI: `POST /ai/filter`, `/ai/capture`, `/ai/transcribe` (404 when not configured)
+- GitHub (sessions only): connection, issues and pull requests, comments, reactions, unread under `/github`, see [API-GITHUB.md](API-GITHUB.md). Nothing of it is synchronised except the linked tasks
 - `POST /mcp` (Model Context Protocol, streamable HTTP, API token)
 - admin (first registered user): `GET/PATCH /admin/settings`, `GET/POST/PATCH/DELETE /admin/users`
 
 ## Security
 
-scrypt or Argon2id from `node:crypto` for passwords. Sessions, API, feed, mail, reset and invitation tokens: only SHA-256 hashes stored. Rate limit on auth. Uploads outside the web root, served with `Content-Disposition`, `nosniff` and a sandbox CSP; only images, audio and PDF inline. Every read and write checks project access. Outgoing requests to user-given URLs (webhooks, iCal) block private addresses unless `ALLOW_PRIVATE_URLS=true`. Markdown is rendered without raw HTML. Everything must work without SMTP: invitation links and password-reset links can be copied (admin).
+scrypt or Argon2id from `node:crypto` for passwords. Sessions, API, feed, mail, reset and invitation tokens: only SHA-256 hashes stored. GitHub access and refresh tokens must be readable for the server: both AES-256-GCM in the database, key in `DATA_DIR/github.key` and not in the backups made by the app; they are never sent to a client. Errors of GitHub are never passed on as 401, which would end the session of the client. Rate limit on auth. Uploads outside the web root, served with `Content-Disposition`, `nosniff` and a sandbox CSP; only images, audio and PDF inline. Every read and write checks project access. Outgoing requests to user-given URLs (webhooks, iCal) block private addresses unless `ALLOW_PRIVATE_URLS=true`. Markdown is rendered without raw HTML. Everything must work without SMTP: invitation links and password-reset links can be copied (admin).
 
 ## Configuration (environment, all optional)
 
 Meaning of the values: [SELF-HOSTING.md](SELF-HOSTING.md#settings).
 
-`PORT` 8080, `DATA_DIR` /data, `PUBLIC_URL`, `REGISTRATION` open|invite|closed (default: open until the first user exists, then invite), `MAX_UPLOAD_MB` 100, `SMTP_URL`, `MAIL_FROM`, `IMAP_URL`, `MAIL_ADDRESS`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TRANSCRIBE_MODEL`, `GEOCODER_URL`, `ALLOW_PRIVATE_URLS`, `PUBLIC_PROJECTS` true, `TRUST_PROXY`, `LOG_LEVEL` info.
+`PORT` 8080, `DATA_DIR` /data, `PUBLIC_URL`, `REGISTRATION` open|invite|closed (default: open until the first user exists, then invite), `MAX_UPLOAD_MB` 100, `SMTP_URL`, `MAIL_FROM`, `IMAP_URL`, `MAIL_ADDRESS`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TRANSCRIBE_MODEL`, `GEOCODER_URL`, `GITHUB_CLIENT_ID`, `ALLOW_PRIVATE_URLS`, `PUBLIC_PROJECTS` true, `TRUST_PROXY`, `LOG_LEVEL` info.
 
 ## Out of scope
 
-Bound to vendor accounts: Google/Outlook OAuth sync (replaced by iCal in and out), Slack/Teams/Zapier/Gmail add-ons (replaced by REST, webhooks, MCP), Google/Apple login, Firebase. Later: UI extensions, iOS. Billing and plan limits do not exist: everyone gets everything.
+Bound to vendor accounts: Google/Outlook OAuth sync (replaced by iCal in and out), Slack/Teams/Zapier/Gmail add-ons (replaced by REST, webhooks, MCP), Google/Apple login, Firebase. GitHub is the exception, with a token of each user; diffs, reviews and merging stay there. Later: UI extensions, iOS. Billing and plan limits do not exist: everyone gets everything.
 
 ## Working rules
 
@@ -129,4 +131,4 @@ Bound to vendor accounts: Google/Outlook OAuth sync (replaced by iCal in and out
 - Code comments, README and docs in English.
 - No copied Todoist texts, logos or names.
 - New logic comes with tests. `npm test` and `npm run typecheck` at the root must pass.
-- `types.ts` is the contract of server and clients. Change it only together with this file.
+- `types.ts` is the contract of server and clients. Change it only together with this file, and `github.ts` only together with [API-GITHUB.md](API-GITHUB.md).

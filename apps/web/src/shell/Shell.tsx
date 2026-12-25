@@ -5,6 +5,7 @@ import { t } from '../i18n/index.ts';
 import { dispatch, getSettings, useInbox, useIsMobile, useList, useSettings, useSyncStatus, useUser, useVersion } from '../lib/hooks.ts';
 import { closeTopLayer } from '../lib/layers.ts';
 import { useAlerts } from '../lib/alerts.ts';
+import { useGithubConnection } from '../lib/github.ts';
 import { useCompletedToday, useNativeSync } from '../lib/native-sync.ts';
 import { closeOverlay, openOverlay, overlay } from '../lib/overlays.ts';
 import { platform, type SharePayload } from '../lib/platform.ts';
@@ -17,7 +18,7 @@ import { undoLast } from '../lib/toast.ts';
 import { viewInfo } from '../lib/views.ts';
 import { Avatar, Button, confirm, EmptyState, Icon, IconButton, MenuButton, Spinner, type MenuItems } from '../ui/index.ts';
 import { useTrackRecent } from '../views/search/recent.ts';
-import { OVERLAYS, PAGES, Settings, TaskDetail } from '../views/index.tsx';
+import { GithubDetail, OVERLAYS, PAGES, Settings, TaskDetail } from '../views/index.tsx';
 import { Celebration } from '../views/productivity/Celebration.tsx';
 import { printPage } from '../views/tasks/print.ts';
 import { Onboarding } from '../views/productivity/Onboarding.tsx';
@@ -250,6 +251,7 @@ export function Shell() {
   useGlobalShortcuts(mobile);
   useTrackRecent(route);
   useLoadFeatures();
+  useGithubConnection();
 
   // "/" is only an address for the home view; pages for logged-out people make no sense here.
   const go_home = ['home', 'login', 'register', 'forgot', 'server', 'reset'].includes(route.name) || (route.name === 'browse' && !mobile);
@@ -273,7 +275,7 @@ export function Shell() {
   const progress = karma_enabled && daily_goal ? completed.length / daily_goal : undefined;
   const view = routeView(route);
   const Page = PAGES[route.name as Route['name']];
-  const { task, settings } = route.query;
+  const { task, settings, issue } = route.query;
   return (
     <DragProvider>
       <div className={`shell ${open ? 'with-sidebar' : ''}`} style={{ ['--sidebar-width' as string]: `${width}px` }}>
@@ -306,6 +308,7 @@ export function Shell() {
         {mobile && <AddButton />}
         {mobile && <BottomNav view={view === 'inbox' ? `project:${inbox?.id}` : view} />}
       </div>
+      {issue && <ErrorBoundary key={issue}><Suspense fallback={null}><GithubDetail issue={issue} onClose={() => setQuery({ issue: undefined })} /></Suspense></ErrorBoundary>}
       <ErrorBoundary key={`${task}/${settings}`}>
         <Suspense fallback={null}>
           {task && <TaskDetail id={task} onClose={() => setQuery({ task: undefined })} />}

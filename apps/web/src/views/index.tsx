@@ -25,6 +25,7 @@ export const PAGES: Partial<Record<RouteName, ComponentType<PageProps>>> = {
   productivity: lazy(() => import('./Productivity.tsx')),
   notifications: lazy(() => import('./Notifications.tsx')),
   search: lazy(() => import('./Search.tsx')),
+  github: lazy(() => import('./Github.tsx')),
 };
 /** `/public/<token>`: rendered without a session. */
 export const PublicProject = lazy(() => import('./PublicProject.tsx'));
@@ -32,6 +33,7 @@ export const PublicProject = lazy(() => import('./PublicProject.tsx'));
 /** Dialogs in the query of the URL, on top of any page. */
 export const TaskDetail = lazy(() => import('./TaskDetail.tsx')); // ?task=<id>
 export const Settings = lazy(() => import('./Settings.tsx')); // ?settings=<page>
+export const GithubDetail = lazy(() => import('./github/Detail.tsx')); // ?issue=<owner>/<name>/<number>
 
 export const OVERLAYS: { [K in OverlayName]: ComponentType<Overlays[K] & { onClose(): void }> } = {
   shortcuts: ShortcutOverview,
@@ -52,4 +54,5 @@ export const OVERLAYS: { [K in OverlayName]: ComponentType<Overlays[K] & { onClo
   template_save: lazy(() => import('./TemplateSave.tsx')),
   label: lazy(() => import('./search/LabelDialog.tsx')),
   filter: lazy(() => import('./search/FilterDialog.tsx')),
+  github_new: lazy(() => import('./github/NewIssue.tsx')),
 };

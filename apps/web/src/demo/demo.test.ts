@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nowContext, runFilter, type SyncResponse } from '@dumpit/shared';
+import { nowContext, runFilter, type GithubComment, type GithubComments, type GithubDetail, type GithubItems, type GithubReactions, type GithubStatus, type GithubUnread, type SyncResponse } from '@dumpit/shared';
 import { DemoServer } from './server.ts';
 
 describe.each(['en', 'de'] as const)('demo in %s', (lang) => {
@@ -35,5 +35,61 @@ describe.each(['en', 'de'] as const)('demo in %s', (lang) => {
     const { data } = await call<{ projects: { project_id: string; tasks: number }[] }>('POST', '/templates/use', { gallery_id: 'moving', lang });
     expect(server.store.list('task', { project_id: data.projects[0]!.project_id })).toHaveLength(data.projects[0]!.tasks);
     expect(await call('POST', '/projects/website/invite', {})).toMatchObject({ status: 501, data: { error: { code: 'demo' } } });
+  });
+});
+
+describe.each(['en', 'de'] as const)('GitHub in the demo in %s', (lang) => {
+  const server = new DemoServer(lang, 'Europe/Berlin');
+  const call = async <T>(method: string, path: string, body?: unknown) => {
+    const res = await server.fetch(`/api/v1/github${path}`, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    return { status: res.status, data: (res.status === 204 ? undefined : await res.json()) as T };
+  };
+  const list = async (query: string) => (await call<GithubItems>('GET', `/items?${query}`)).data.items;
+  const item = '/items/example-bakery/website/42';
+
+  it('fills every list and finds words', async () => {
+    for (const filter of ['assigned', 'mentioned', 'created', 'pulls']) for (const state of ['open', 'closed']) {
+      if (filter === 'mentioned' && state === 'closed') continue;
+      expect((await list(`filter=${filter}&state=${state}`)).length, `${filter} ${state}`).toBeGreaterThan(0);
+    }
+    expect((await list('filter=repo&repo=example-bakery/website&type=pr')).every((x) => x.is_pr)).toBe(true);
+    expect(await list('filter=created&q=no-such-word')).toEqual([]);
+    expect((await call('GET', '/items?filter=repo&repo=nobody/nothing')).status).toBe(404);
+  });
+
+  it('answers, changes and deletes comments, reacts, loads older ones', async () => {
+    const { data } = await call<GithubDetail>('GET', item);
+    const older = await call<GithubComments>('GET', `${item}/comments?cursor=${data.older_cursor}`);
+    expect(older.data.comments.length + data.comments.length).toBe(data.comment_count);
+    const { data: made } = await call<GithubComment>('POST', '/comments', { subject_id: data.id, body: 'Hi' });
+    expect((await call<GithubComment>('PATCH', `/comments/${made.id}`, { body: 'Ho' })).data).toMatchObject({ body: 'Ho', is_edited: true });
+    expect((await call('DELETE', `/comments/${made.id}`)).status).toBe(204);
+    expect((await call('PATCH', `/comments/${data.comments[0]!.id}`, { body: 'x' })).status).toBe(403);
+    const react = (on: boolean) => call<{ reactions: GithubReactions[] }>('POST', '/reactions', { subject_id: data.id, content: 'HEART', on });
+    expect((await react(true)).data.reactions).toContainEqual({ content: 'HEART', count: 1, mine: true });
+    expect((await react(false)).data.reactions.some((r) => r.content === 'HEART')).toBe(false);
+  });
+
+  it('completes the linked task when the issue is closed, but does not reopen it', async () => {
+    const { data: { task_id } } = await call<{ task_id: string }>('POST', `${item}/task`);
+    expect((await call<{ task_id: string }>('POST', `${item}/task`)).data.task_id).toBe(task_id);
+    const closed = await call<GithubDetail>('PATCH', item, { state: 'closed', state_reason: 'not_planned', add_labels: ['documentation'], remove_labels: ['bug'] });
+    expect(closed.data).toMatchObject({ state: 'closed', state_reason: 'not_planned', task_id, can: { close: false, reopen: true } });
+    expect(closed.data.labels.map((l) => l.name)).not.toContain('bug');
+    expect(server.store.get('task', task_id)?.checked).toBe(true);
+    await call('PATCH', item, { state: 'open' });
+    expect(server.store.get('task', task_id)?.checked).toBe(true);
+  });
+
+  it('creates issues, counts unread ones and connects again', async () => {
+    const { data: made } = await call<{ repo: string; number: number }>('POST', '/items', { repo: 'example-bakery/website', title: 'New', labels: ['bug'] });
+    expect((await list('filter=created'))[0]).toMatchObject({ number: made.number, labels: [{ name: 'bug' }] });
+    const { data: before } = await call<GithubUnread>('GET', '/unread');
+    await call('POST', `/unread/${before.items[0]!.thread_id}/read`);
+    expect((await call<GithubUnread>('GET', '/unread')).data.count).toBe(before.count - 1);
+    expect((await call<GithubStatus>('PUT', '/repos', { repos: ['example-bakery/orders'] })).data.repos).toEqual(['example-bakery/orders']);
+    await call('DELETE', '');
+    expect(await call('GET', '/unread')).toMatchObject({ status: 409, data: { error: { code: 'github_not_connected' } } });
+    expect((await call<GithubStatus>('POST', '/token', { token: 'x' })).data).toMatchObject({ connected: true, method: 'token' });
   });
 });
