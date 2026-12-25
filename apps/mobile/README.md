@@ -20,4 +20,10 @@ cd android
 ./gradlew assembleRelease                  # app/build/outputs/apk/release
 ```
 
-The release APK is only signed when these variables are set: `DUMPIT_KEYSTORE` (absolute path), `DUMPIT_KEYSTORE_PASSWORD`, `DUMPIT_KEY_ALIAS`, `DUMPIT_KEY_PASSWORD`. Keep the keystore safe: without it installed apps cannot be updated. The version comes from `package.json`; raise it for every release.
+## Watch
+
+`android/wear` is a separate app for Wear OS 3 and later (`app.dumpit.wear`, Kotlin and Compose). It contains no web view and nothing of Capacitor: it calls `/tasks/filter`, `/tasks/quick` and `/tasks/:id/complete` with an API token. The commands above build it too; `./gradlew :wear:assembleDebug` builds it alone and needs no web build. Its APK is in `wear/build/outputs/apk`. Installing and connecting: [Apps](../../docs/guide/apps.md#wear-os).
+
+## Signature
+
+The release APKs are only signed when these variables are set: `DUMPIT_KEYSTORE` (absolute path), `DUMPIT_KEYSTORE_PASSWORD`, `DUMPIT_KEY_ALIAS`, `DUMPIT_KEY_PASSWORD`. Keep the keystore safe: without it installed apps cannot be updated. The version comes from `package.json`; raise it for every release.

@@ -1,6 +1,6 @@
 # Dump.it: architecture and contract
 
-Self-hosted to-do app with the feature set of Todoist. Clients: web (PWA), Windows (Electron), Android (Capacitor).
+Self-hosted to-do app with the feature set of Todoist. Clients: web (PWA), Windows and macOS (Electron), Android (Capacitor), Wear OS (Kotlin).
 The feature set follows the notes in [research](research), except for what is listed under [Out of scope](#out-of-scope).
 
 ## Packages (npm workspaces, ESM, TypeScript strict, vitest)
@@ -10,8 +10,8 @@ The feature set follows the notes in [research](research), except for what is li
 | `packages/shared` (`@dumpit/shared`) | Pure logic, no Node or DOM API: types, dates, quick add, filters, sorting, command engine, CSV, karma. Exported as TypeScript source (`"exports": "./src/index.ts"`); server and web bundle it |
 | `apps/server` | Fastify, `node:sqlite`, one process, serves API, WebSocket and the built web app |
 | `apps/web` | React + Vite. Also the UI of desktop and Android |
-| `apps/desktop` | Electron shell |
-| `apps/mobile` | Capacitor Android project with native Java for widget, tile, alarms |
+| `apps/desktop` | Electron shell for Windows and macOS |
+| `apps/mobile` | Capacitor Android project with native Java for widget, tile, alarms. `android/wear`: the watch app, Kotlin and Compose, which only uses the HTTP API with an API token |
 
 ## Principles
 
@@ -123,7 +123,7 @@ Meaning of the values: [SELF-HOSTING.md](SELF-HOSTING.md#settings).
 
 ## Out of scope
 
-Bound to vendor accounts: Google/Outlook OAuth sync (replaced by iCal in and out), Slack/Teams/Zapier/Gmail add-ons (replaced by REST, webhooks, MCP), Google/Apple login, Firebase. GitHub is the exception, with a token of each user; diffs, reviews and merging stay there. Later: Wear OS, UI extensions, iOS, macOS. Billing and plan limits do not exist: everyone gets everything.
+Bound to vendor accounts: Google/Outlook OAuth sync (replaced by iCal in and out), Slack/Teams/Zapier/Gmail add-ons (replaced by REST, webhooks, MCP), Google/Apple login, Firebase. GitHub is the exception, with a token of each user; diffs, reviews and merging stay there. Later: UI extensions, iOS. Billing and plan limits do not exist: everyone gets everything.
 
 ## Working rules
 

@@ -19,7 +19,7 @@ const reference = [
 /** The pages are the files in docs/, which must also work when somebody reads them on GitHub. */
 export default defineConfig({
   title: 'Dump.it',
-  description: 'Self-hosted to-do app for the browser, Windows and Android',
+  description: 'Self-hosted to-do app for the browser, Windows, macOS, Android and Wear OS',
   lang: 'en',
   base: '/Dump.it/',
   srcDir: '../docs',
@@ -32,7 +32,7 @@ export default defineConfig({
     ['link', { rel: 'icon', href: '/Dump.it/logo.svg', type: 'image/svg+xml' }],
     ['meta', { name: 'theme-color', content: '#017c59' }],
     ['meta', { property: 'og:title', content: 'Dump.it' }],
-    ['meta', { property: 'og:description', content: 'The to-do app that belongs to you. Self-hosted, for the browser, Windows and Android.' }],
+    ['meta', { property: 'og:description', content: 'The to-do app that belongs to you. Self-hosted, for the browser, Windows, macOS, Android and Wear OS.' }],
   ],
   vite: {
     publicDir: resolve(import.meta.dirname, '../public'),

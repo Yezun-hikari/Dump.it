@@ -61,7 +61,11 @@ export function reminders(/** @type {unknown} */ list) {
 }
 /** @typedef {ReturnType<typeof reminders>[number]} Reminder */
 
-export const DEFAULT_SHORTCUTS = { quick_add: 'Control+Space', ramble: 'Alt+Shift+R', toggle_app: 'Super+Alt+S' };
+// macOS itself uses Control+Space (input source) and Command+Alt+S (sidebar of the Finder).
+export const defaultShortcuts = (/** @type {string} */ platform) => (platform === 'darwin'
+  ? { quick_add: 'Command+Control+K', ramble: 'Command+Control+R', toggle_app: 'Command+Control+O' }
+  : { quick_add: 'Control+Space', ramble: 'Alt+Shift+R', toggle_app: 'Super+Alt+S' });
+export const DEFAULT_SHORTCUTS = defaultShortcuts(process.platform);
 /** @typedef {keyof typeof DEFAULT_SHORTCUTS} ShortcutId */
 export function shortcutId(/** @type {unknown} */ value) {
   check(typeof value === 'string' && Object.hasOwn(DEFAULT_SHORTCUTS, value), 'shortcut');

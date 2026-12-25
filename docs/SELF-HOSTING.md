@@ -71,7 +71,7 @@ Dump.it also runs over `http://`. Nothing is encrypted then, and these features 
 - microphone for voice input
 - installing the page as an app and starting it without a connection
 
-Browsers demand this; only `http://localhost` is exempt. The Windows and Android apps show notifications without HTTPS too. A server that is reachable from the internet should only be used over HTTPS.
+Browsers demand this; only `http://localhost` is exempt. The Windows, macOS and Android apps show notifications without HTTPS too. A server that is reachable from the internet should only be used over HTTPS.
 
 ### With Caddy
 
@@ -245,7 +245,7 @@ docker compose pull
 docker compose up -d
 ```
 
-The [release notes](https://github.com/Yezun-hikari/Dump.it/releases) list the changes. The Windows and Android apps do not update themselves: install the new version over the old one.
+The [release notes](https://github.com/Yezun-hikari/Dump.it/releases) list the changes. The apps do not update themselves: install the new version over the old one.
 
 ## Forgotten password without e-mail
 
