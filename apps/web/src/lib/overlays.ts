@@ -21,6 +21,7 @@ export interface Overlays {
   project_export: { id: ID };
   template_save: { project_id: ID };
   label: { id?: ID; name?: string };
+  github_new: { repo?: string };
   filter: { id?: ID; workspace_id?: ID; query?: string };
 }
 export type OverlayName = keyof Overlays;

@@ -22,7 +22,7 @@ export function safeUrl(url: string): string | null {
   return /^(https?:\/\/|mailto:|tel:)/i.test(full) && URL.canParse(full) ? full : null;
 }
 
-function Link({ url, children }: { url: string; children: ReactNode }) {
+export function Link({ url, children }: { url: string; children: ReactNode }) {
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" onClick={(e) => {
       e.stopPropagation();
