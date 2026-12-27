@@ -22,6 +22,27 @@ jobs:
       - run: npm test
       - run: npm run build -w @dumpit/web
 
+  desktop-macos:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: apps/desktop
+    env:
+      CSC_FOR_PULL_REQUEST: true # the ad-hoc signature needs no secret; without this electron-builder does not sign in pull requests
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx electron-builder -c test/stub-builder.json
+      - run: codesign --verify --deep --strict --verbose=2 test/release/mac-universal/Dump.it.app
+      # Notifications are refused for an app that macOS does not know yet.
+      - run: /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f test/release/mac-universal/Dump.it.app
+      - run: node test/smoke.js
+
   desktop:
     runs-on: windows-latest
     defaults:

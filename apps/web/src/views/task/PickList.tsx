@@ -34,8 +34,8 @@ export function moveOption(e: KeyboardEvent, active: number, count: number): num
   return undefined;
 }
 
-/** Search field with a list. `options` gets the search text. */
-export function PickList({ label, options, multiple }: { label: string; options(query: string): Option[]; multiple?: boolean }) {
+/** Search field with a list. `options` gets the search text; `onQuery` is for entries that have to be loaded, `empty` replaces the text for an empty list. */
+export function PickList({ label, options, multiple, onQuery, empty }: { label: string; options(query: string): Option[]; multiple?: boolean; onQuery?(query: string): void; empty?: ReactNode }) {
   const id = useId();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -44,7 +44,7 @@ export function PickList({ label, options, multiple }: { label: string; options(
   return (
     <div className="pick-list">
       <Input label={label} hideLabel placeholder={label} value={query} role="combobox" aria-expanded="true" autoComplete="off" data-autofocus {...optionProps(id, index, list.length)}
-        onChange={(e) => { setQuery(e.target.value); setActive(0); }}
+        onChange={(e) => { setQuery(e.target.value); setActive(0); onQuery?.(e.target.value); }}
         onKeyDown={(e) => {
           const next = moveOption(e, index, list.length);
           if (next !== undefined) { e.preventDefault(); setActive(next); }
@@ -56,7 +56,7 @@ export function PickList({ label, options, multiple }: { label: string; options(
             if (multiple && query) { setQuery(''); setActive(0); }
           }
         }} />
-      {list.length ? <Options id={id} label={label} options={list} active={index} multiple={multiple} /> : <p className="hint" role="status">{t('quickadd.nothing_found')}</p>}
+      {list.length ? <Options id={id} label={label} options={list} active={index} multiple={multiple} /> : empty || <p className="hint" role="status">{t('quickadd.nothing_found')}</p>}
     </div>
   );
 }

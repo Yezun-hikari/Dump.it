@@ -5,6 +5,7 @@ import calendar from './calendar.ts';
 import collab from './collab.ts';
 import common from './common.ts';
 import detail from './detail.ts';
+import github from './github.ts';
 import notifications from './notifications.ts';
 import productivity from './productivity.ts';
 import quickadd from './quickadd.ts';
@@ -18,7 +19,7 @@ import views from './views.ts';
 
 /** One file per feature area; its keys are prefixed with the area: `t('tasks.complete')`. */
 const areas = {
-  auth, calendar, collab, common, detail, notifications, productivity, quickadd, search, settings, shell, shortcuts, tasks, templates, views,
+  auth, calendar, collab, common, detail, github, notifications, productivity, quickadd, search, settings, shell, shortcuts, tasks, templates, views,
 };
 type Areas = typeof areas;
 export type MessageKey = { [A in keyof Areas]: `${A}.${keyof Areas[A]['en'] & string}` }[keyof Areas];

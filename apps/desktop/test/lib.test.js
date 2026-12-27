@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { test } from 'node:test';
-import { assetPath, count, deepLink, isAccelerator, isExternalUrl, reminders, ReminderSchedule, route, shortcutId, visibleBounds } from '../src/lib.js';
+import { assetPath, count, deepLink, defaultShortcuts, isAccelerator, isExternalUrl, reminders, ReminderSchedule, route, shortcutId, visibleBounds } from '../src/lib.js';
 
-const root = join('C:\\', 'app', 'web');
+const root = resolve('/app/web');
 const HOUR = 3_600_000;
 
 test('assetPath stays inside the root', () => {
@@ -12,7 +12,7 @@ test('assetPath stays inside the root', () => {
   assert.equal(assetPath(root, 'app://dumpit/..foo.js'), null); // unusual names are not worth a rule of their own
   for (const path of ['..%2fsecret', '%2e%2e%2f%2e%2e%2fsecret', '..%5csecret', 'C:%5csecret', 'a%2f..%2f..%2fx', '%00', '%ff', '%2f%2fserver%2fshare', '..']) {
     const file = assetPath(root, `app://dumpit/${path}`);
-    assert.ok(file === null || file.startsWith(root + '\\'), `${path} -> ${file}`);
+    assert.ok(file === null || file.startsWith(root + sep), `${path} -> ${file}`);
   }
   assert.equal(assetPath(root, 'app://other/index.html'), null);
 });
@@ -34,6 +34,14 @@ test('validation of page input', () => {
 test('accelerators need a modifier', () => {
   for (const ok of ['Control+Space', 'Alt+Shift+R', 'Super+Alt+S']) assert.ok(isAccelerator(ok), ok);
   for (const bad of ['A', 'F5', 'Control', 'Control+', 'Foo+A', '']) assert.ok(!isAccelerator(bad), bad);
+});
+
+test('default shortcuts are valid and differ on macOS', () => {
+  assert.deepEqual(defaultShortcuts('win32'), { quick_add: 'Control+Space', ramble: 'Alt+Shift+R', toggle_app: 'Super+Alt+S' });
+  const mac = Object.values(defaultShortcuts('darwin'));
+  assert.equal(new Set(mac).size, 3);
+  // macOS 15.0 and 15.1 refuse shortcuts with only Option and Shift.
+  for (const keys of mac) assert.ok(isAccelerator(keys) && keys.includes('Command'), keys);
 });
 
 test('visibleBounds drops positions on a missing monitor', () => {

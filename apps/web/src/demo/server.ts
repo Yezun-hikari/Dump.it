@@ -12,6 +12,7 @@ import { GALLERY, inLanguage } from '../../../server/src/features/content/galler
 import { detectLang } from '../i18n/index.ts';
 import { configureApi } from '../lib/api.ts';
 import { writeLocal } from '../lib/store.ts';
+import { DemoGithub } from './github.ts';
 import { seed } from './seed.ts';
 
 const PRIVATE = new Set<EntityType>(['project_pref', 'label', 'filter', 'reminder', 'day_order', 'notification', 'user_settings']);
@@ -33,7 +34,7 @@ class ServerStore extends MemoryStore {
   private mark(type: EntityType, id: ID) { this.changed.set(`${type} ${id}`, { type, id, rev: ++this.rev }); }
 }
 
-class DemoError extends Error {
+export class DemoError extends Error {
   readonly status: number;
   readonly code: string;
   constructor(status: number, code: string) { super(code); this.status = status; this.code = code; }
@@ -49,6 +50,7 @@ export class DemoServer {
   readonly users: UserPublic[] = [];
   readonly me = 'demo-alex';
   private readonly activity: Activity[] = [];
+  private readonly github: DemoGithub;
   private readonly created_at = new Date(Date.now() - 40 * 86_400_000).toISOString();
 
   constructor(lang: 'en' | 'de', tz: string) {
@@ -61,6 +63,7 @@ export class DemoServer {
     });
     this.join('inbox', this.me, 'creator');
     seed(this, lang);
+    this.github = new DemoGithub(this, lang);
   }
 
   addUser(id: ID, name: string) {
@@ -280,6 +283,7 @@ export class DemoServer {
       case 'GET /templates/gallery': return { results: GALLERY.map((g) => inLanguage(g, q.get('lang') === 'de' ? 'de' : 'en')) };
       case 'POST /templates/use': return this.useTemplate(body as Parameters<DemoServer['useTemplate']>[0]);
     }
+    if (collection === 'github') return this.github.handle(method, path, q, body);
     if (method === 'GET' && EMPTY.test(path)) return { results: [] };
     if (method === 'GET' && collection === 'projects' && this.store.get('project', id)) {
       if (part === 'insights') return this.insights(id);

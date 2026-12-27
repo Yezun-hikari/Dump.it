@@ -3,9 +3,10 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { COLORS, type ID, type Project, type Task } from '@dumpit/shared';
 import { t } from '../i18n/index.ts';
+import { githubStatus, githubUnread } from '../lib/github.ts';
 import { dispatch, useFilterEnv, useInbox, useList, useSettings, useVersion } from '../lib/hooks.ts';
 import { openOverlay } from '../lib/overlays.ts';
-import { routeView, useRoute, viewPath } from '../lib/router.ts';
+import { routePath, routeView, useRoute, viewPath } from '../lib/router.ts';
 import { getClient } from '../lib/session.ts';
 import { localValue } from '../lib/store.ts';
 import { teamSortItems, useTeamSort } from '../lib/teamSort.ts';
@@ -37,8 +38,9 @@ function useCounts(): Map<string, number> {
   }, [tasks, env]);
 }
 
-export function NavRow({ info, path = viewPath(info.view), active, count, menu, before, level = 0, rowRef, className = '', ...drag }: {
+export function NavRow({ info, path = viewPath(info.view), active, count, badge, menu, before, level = 0, rowRef, className = '', ...drag }: {
   info: Pick<ViewInfo, 'title' | 'icon' | 'color' | 'view'>; path?: string; active: boolean; count?: number; menu?: () => MenuItems; before?: ReactNode; level?: number;
+  badge?: { text: string; label: string }; // instead of the open tasks
   rowRef?: (el: HTMLElement | null) => void; className?: string; style?: React.CSSProperties; listeners?: object; attributes?: object;
 }) {
   const [context, setContext] = useState<Anchor | null>(null);
@@ -50,6 +52,7 @@ export function NavRow({ info, path = viewPath(info.view), active, count, menu, 
         <Icon name={info.icon} size={20} color={info.color && COLORS[info.color]} />
         <span className="nav-title">{info.title}</span>
         {!!count && <span className="nav-count" aria-label={t('shell.open_tasks', { n: count })}>{count}</span>}
+        {badge && <span className="nav-count"><span aria-hidden="true">{badge.text}</span><span className="sr-only">{badge.label}</span></span>}
       </a>
       {menu && <MenuButton items={menu} label={`${t('common.more')}: ${info.title}`} className="nav-menu" />}
       {before}
@@ -161,6 +164,23 @@ function Team({ id, view, projects, counts }: { id: ID; view: string; projects: 
   );
 }
 
+function GithubSection({ view }: { view: string }) {
+  const route = useRoute();
+  const { data } = githubStatus.use();
+  const unread = githubUnread.use();
+  if (!data?.connected) return null;
+  const rows = ['assigned', 'mentioned', 'created', 'pulls', ...(unread?.supported ? ['unread'] : []), ...data.repos].map((id) => `github:${id}`);
+  const n = unread?.count ?? 0;
+  const badge = n > 0 ? { text: `${n}${unread!.has_more ? '+' : ''}`, label: t('github.n_unread', { n }) } : undefined;
+  return (
+    <Section id="github" title={t('github.title')}>
+      {data.needs_reconnect
+        ? <NavRow info={{ view: '', title: t('github.reconnect'), icon: 'warning' }} path={routePath(route.name, route.id, { ...route.query, settings: 'github' })} active={false} />
+        : rows.map((v) => <NavRow key={v} info={viewInfo(v)} active={view === v} badge={v === 'github:unread' ? badge : undefined} />)}
+    </Section>
+  );
+}
+
 /** Pages of the sidebar that the user can hide. The Inbox and the search have fixed places. */
 export const SIDEBAR_PAGES = ['inbox', 'today', 'upcoming', 'assigned', 'filters-labels', 'reporting'] as const;
 
@@ -214,6 +234,7 @@ export function NavList() {
           {favorites.map((v) => <NavRow key={v} info={viewInfo(v)} active={view === v} count={counts.get(v)} menu={() => favoriteMenu(v)} />)}
         </Section>
       )}
+      <GithubSection view={view} />
       <Section id="projects" title={t('shell.my_projects')} actions={
         <MenuButton icon="plus" label={t('common.add')} items={() => [
           { label: t('shell.project_add'), icon: 'hash', onSelect: () => openOverlay('project') },

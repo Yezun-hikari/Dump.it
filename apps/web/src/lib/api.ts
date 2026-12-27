@@ -95,7 +95,9 @@ export const api = {
     return json<T>('POST', path, { body: form, timeout: 30 * 60_000 });
   },
   /** For downloads (exports, backups): the token travels in the header, so a plain link does not work. */
-  blob: (path: string, query?: Query) => send('GET', path, { query, timeout: 10 * 60_000 }).then((r) => r.blob()),
+  blob: (path: string, query?: Query) => send('GET', path, { query, timeout: 10 * 60_000 }).then((r) => r.blob()).catch((e: unknown) => {
+    throw e instanceof ApiError ? e : new ApiError(0, 'network', String(e)); // the connection broke in the middle of the body
+  }),
 };
 
 /** Upload that reports its progress (0 to 1), which `fetch` cannot. */

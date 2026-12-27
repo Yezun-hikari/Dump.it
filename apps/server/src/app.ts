@@ -20,8 +20,10 @@ import { FEATURES } from './features.ts';
 /** One file per area. All paths are relative to /api/v1 and need a login unless their config says otherwise. */
 export const ROUTES = [accountRoutes, authRoutes, restRoutes, sharingRoutes];
 
+/** Pictures in texts of GitHub, the same hosts as in views/github/Html.tsx of the client. */
+const GITHUB_PICTURES = 'https://github.com https://*.githubusercontent.com https://github.githubassets.com';
 const CSP = [
-  "default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data: blob:", "media-src 'self' blob:", "connect-src 'self'",
+  "default-src 'self'", "script-src 'self'", "style-src 'self'", `img-src 'self' data: blob: ${GITHUB_PICTURES}`, "media-src 'self' blob:", "connect-src 'self'",
   "worker-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
 ].join('; ');
 

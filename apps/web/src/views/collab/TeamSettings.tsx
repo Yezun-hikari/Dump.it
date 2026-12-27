@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { Workspace } from '@dumpit/shared';
 import { t } from '../../i18n/index.ts';
 import { api } from '../../lib/api.ts';
-import { useFileUrl } from '../../lib/files.ts';
+import { usePictureUrl } from '../../lib/files.ts';
 import { dispatch, useAction, useList, useUsers } from '../../lib/hooks.ts';
 import { navigate } from '../../lib/router.ts';
 import { getClient } from '../../lib/session.ts';
@@ -12,7 +12,7 @@ import { newToken } from './token.ts';
 import { TeamLink } from './TeamPeople.tsx';
 
 export function TeamLogo({ workspace, size }: { workspace: Workspace; size: number }) {
-  const url = useFileUrl(workspace.logo_file_id);
+  const url = usePictureUrl(workspace.logo_file_id);
   return url ? <img className="team-logo" src={url} alt="" width={size} height={size} /> : <span className="team-logo" style={{ width: size, height: size }}><Icon name="person_2" size={size * 0.6} /></span>;
 }
 

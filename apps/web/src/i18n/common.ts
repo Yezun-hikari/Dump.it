@@ -21,6 +21,9 @@ export default define({
   error_rate_limited: 'Too many attempts. Please wait a minute.',
   error_rejected: 'The server refused this change.',
   error_geocoder_unavailable: 'The address search does not answer. Try again in a moment.', error_other: 'Something went wrong.',
+  error_github_token_invalid: 'GitHub does not accept this token.', error_github_denied: 'The access was denied on GitHub.', error_github_expired: 'The code has expired.',
+  error_github_not_connected: 'You are not connected to GitHub.', error_github_reconnect: 'GitHub no longer accepts the access. Connect again in the settings.', error_github_forbidden: 'GitHub does not allow this. The token or you lack the permission, or the organisation has not approved the app.',
+  error_github_rejected: 'GitHub did not accept these values.', error_github_rate_limited: 'The limit of GitHub is used up. Try again later.', error_github_unavailable: 'GitHub does not answer. Try again in a moment.',
 
   color_berry_red: 'Berry red', color_red: 'Red', color_orange: 'Orange', color_yellow: 'Yellow', color_olive_green: 'Olive green',
   color_lime_green: 'Lime green', color_green: 'Green', color_mint_green: 'Mint green', color_teal: 'Teal', color_sky_blue: 'Sky blue',
@@ -47,6 +50,9 @@ export default define({
   error_rate_limited: 'Zu viele Versuche. Bitte warte eine Minute.',
   error_rejected: 'Der Server hat diese Änderung abgelehnt.',
   error_geocoder_unavailable: 'Die Adresssuche antwortet nicht. Versuch es gleich noch einmal.', error_other: 'Etwas ist schiefgelaufen.',
+  error_github_token_invalid: 'GitHub nimmt dieses Token nicht an.', error_github_denied: 'Der Zugriff wurde auf GitHub abgelehnt.', error_github_expired: 'Der Code ist abgelaufen.',
+  error_github_not_connected: 'Du bist nicht mit GitHub verbunden.', error_github_reconnect: 'GitHub nimmt den Zugriff nicht mehr an. Verbinde dich in den Einstellungen neu.', error_github_forbidden: 'GitHub erlaubt das nicht. Dir oder dem Token fehlt die Berechtigung, oder die Organisation hat die App nicht freigegeben.',
+  error_github_rejected: 'GitHub hat diese Angaben nicht angenommen.', error_github_rate_limited: 'Das Limit von GitHub ist aufgebraucht. Versuch es später noch einmal.', error_github_unavailable: 'GitHub antwortet nicht. Versuch es gleich noch einmal.',
 
   color_berry_red: 'Beerenrot', color_red: 'Rot', color_orange: 'Orange', color_yellow: 'Gelb', color_olive_green: 'Olivgrün',
   color_lime_green: 'Limettengrün', color_green: 'Grün', color_mint_green: 'Mintgrün', color_teal: 'Petrol', color_sky_blue: 'Himmelblau',

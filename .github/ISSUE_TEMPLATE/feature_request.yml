@@ -30,7 +30,9 @@ body:
       options:
         - Web browser
         - Windows app
+        - macOS app
         - Android app
+        - Wear OS app
         - Server or installation
         - API and integrations
         - Documentation

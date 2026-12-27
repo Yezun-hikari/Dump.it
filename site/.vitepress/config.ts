@@ -12,13 +12,14 @@ const reference = [
   { text: 'Files, import, backups', link: '/API-CONTENT' },
   { text: 'Notifications, calendars, webhooks', link: '/API-MESSAGING' },
   { text: 'AI and MCP', link: '/API-ASSISTANT' },
+  { text: 'GitHub', link: '/API-GITHUB' },
   { text: 'Commands', link: '/COMMANDS' },
 ];
 
 /** The pages are the files in docs/, which must also work when somebody reads them on GitHub. */
 export default defineConfig({
   title: 'Dump.it',
-  description: 'Self-hosted to-do app for the browser, Windows and Android',
+  description: 'Self-hosted to-do app for the browser, Windows, macOS, Android and Wear OS',
   lang: 'en',
   base: '/Dump.it/',
   srcDir: '../docs',
@@ -31,7 +32,7 @@ export default defineConfig({
     ['link', { rel: 'icon', href: '/Dump.it/logo.svg', type: 'image/svg+xml' }],
     ['meta', { name: 'theme-color', content: '#017c59' }],
     ['meta', { property: 'og:title', content: 'Dump.it' }],
-    ['meta', { property: 'og:description', content: 'The to-do app that belongs to you. Self-hosted, for the browser, Windows and Android.' }],
+    ['meta', { property: 'og:description', content: 'The to-do app that belongs to you. Self-hosted, for the browser, Windows, macOS, Android and Wear OS.' }],
   ],
   vite: {
     publicDir: resolve(import.meta.dirname, '../public'),
@@ -81,6 +82,7 @@ export default defineConfig({
           { text: 'Tasks and dates', link: '/guide/tasks' },
           { text: 'Filters', link: '/guide/filters' },
           { text: 'Working together', link: '/guide/collaboration' },
+          { text: 'GitHub', link: '/guide/github' },
           { text: 'Apps', link: '/guide/apps' },
           { text: 'Keyboard shortcuts', link: '/guide/shortcuts' },
         ],

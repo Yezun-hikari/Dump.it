@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Dump.it</string>
+    <string name="today">Today</string>
+    <string name="overdue">Overdue</string>
+    <string name="empty">Nothing to do</string>
+    <string name="add_task">Add task</string>
+    <string name="added">Added</string>
+    <string name="complete">Complete?</string>
+    <string name="refresh">Refresh</string>
+    <string name="waiting">Not sent yet: %1$d</string>
+    <string name="server">Server address</string>
+    <string name="token">API token</string>
+    <string name="token_hint">Create it in the web app under Settings</string>
+    <string name="token_set">Entered</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="disconnect_text">Removes address, token and unsent tasks from the watch.</string>
+    <string name="offline">No connection to the server</string>
+    <string name="bad_token">The token is not valid</string>
+    <string name="read_only">The token may only read</string>
+    <string name="bad_server">This is not a Dump.it server</string>
+</resources>

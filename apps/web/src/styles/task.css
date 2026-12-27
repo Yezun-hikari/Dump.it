@@ -177,12 +177,12 @@
 .detail-subtasks h2 { margin-bottom: 4px; }
 .add-subtask { display: flex; align-items: center; gap: 8px; min-height: 36px; color: var(--text-2); }
 .add-subtask:hover { color: var(--accent-text); }
-.detail dl { display: grid; gap: 8px; }
-.detail dt { padding: 0 8px; color: var(--text-2); font-size: 12px; font-weight: 600; }
-.detail dd > * { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 4px 8px; border-radius: 7px; overflow-wrap: anywhere; }
-.detail dd > button:hover, .detail dd > [aria-expanded='true'] { background: var(--hover); }
-.detail dd span:not(.avatar) { min-width: 0; }
-.detail dd .unset { color: var(--text-2); }
+.detail :where(aside) dl { display: grid; gap: 8px; }
+.detail :where(aside) dt { padding: 0 8px; color: var(--text-2); font-size: 12px; font-weight: 600; }
+.detail :where(aside) dd > * { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 4px 8px; border-radius: 7px; overflow-wrap: anywhere; }
+.detail :where(aside) dd > button:hover, .detail :where(aside) dd > [aria-expanded='true'] { background: var(--hover); }
+.detail :where(aside) dd span:not(.avatar) { min-width: 0; }
+.detail :where(aside) dd .unset { color: var(--text-2); }
 
 /* ---------- comments ---------- */
 .comments { display: grid; gap: 14px; min-width: 0; }
@@ -210,7 +210,7 @@
 .notify .pill { min-height: 26px; padding: 2px 8px; }
 
 @media (pointer: coarse) {
-  .options li, .detail dd > *, .add-subtask { min-height: 44px; }
+  .options li, .detail :where(aside) dd > *, .add-subtask { min-height: 44px; }
   .pill, .notify .pill, .reactions button { min-height: 40px; }
   .grow > textarea, .grow > div { font-size: 16px; } /* smaller text makes iOS zoom in */
   .month-grid button { width: 42px; height: 42px; }
@@ -231,8 +231,8 @@
   .detail-columns { gap: 16px; padding: 16px 0 24px; }
   .detail-main > :is(h2, .comments) { order: 2; }
   .detail aside { order: 1; padding: 10px 4px; border: 1px solid var(--border); border-radius: 11px; }
-  .detail dl { gap: 0; }
-  .detail dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; }
+  .detail :where(aside) dl { gap: 0; }
+  .detail :where(aside) dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; }
 }
 @media print {
   .backdrop:has(.task-detail) { position: static; display: block; padding: 0; background: none; }

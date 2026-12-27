@@ -25,7 +25,9 @@ Open `http://localhost:8080` and create an account **right away**. The first acc
 |---|---|
 | Browser | Open the address of your server |
 | Windows | Install the [Windows app](https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it-Setup.exe) and enter the address of your server |
+| Mac | Install the [macOS app](https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it.dmg), [allow it once](apps.md#macos) and enter the address of your server |
 | Android | Install the [APK](https://github.com/Yezun-hikari/Dump.it/releases/latest/download/Dump.it.apk) and enter the address of your server |
+| Wear OS | Install the [watch app](apps.md#wear-os) with ADB |
 
 `localhost` always means the device itself. On a phone, use the address of the server in your network, such as `http://192.168.1.10:8080`. More under [Apps](apps.md).
 

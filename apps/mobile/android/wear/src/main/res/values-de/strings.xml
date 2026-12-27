@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today">Heute</string>
+    <string name="overdue">Überfällig</string>
+    <string name="empty">Nichts zu tun</string>
+    <string name="add_task">Aufgabe hinzufügen</string>
+    <string name="added">Hinzugefügt</string>
+    <string name="complete">Erledigen?</string>
+    <string name="refresh">Aktualisieren</string>
+    <string name="waiting">Noch nicht gesendet: %1$d</string>
+    <string name="server">Serveradresse</string>
+    <string name="token">API-Token</string>
+    <string name="token_hint">In der Web-App unter Einstellungen erstellen</string>
+    <string name="token_set">Eingegeben</string>
+    <string name="connect">Verbinden</string>
+    <string name="disconnect">Trennen</string>
+    <string name="disconnect_text">Entfernt Adresse, Token und nicht gesendete Aufgaben von der Uhr.</string>
+    <string name="offline">Keine Verbindung zum Server</string>
+    <string name="bad_token">Der Token ist nicht gültig</string>
+    <string name="read_only">Der Token darf nur lesen</string>
+    <string name="bad_server">Das ist kein Dump.it-Server</string>
+</resources>

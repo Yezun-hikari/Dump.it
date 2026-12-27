@@ -2,17 +2,17 @@ import { useSyncExternalStore } from 'react';
 
 /**
  * Hash routes ("/#/project/<id>?task=<id>") work without server support on the web, in Electron and in Capacitor.
- * The path selects the view. Overlays that deserve a link live in the query: `task`, `settings`.
+ * The path selects the view. Overlays that deserve a link live in the query: `task`, `settings`, `issue`.
  */
 export type RouteName =
   | 'inbox' | 'today' | 'upcoming' | 'assigned' | 'filters-labels' | 'project' | 'label' | 'filter' | 'projects' | 'workspace'
-  | 'reporting' | 'productivity' | 'notifications' | 'templates' | 'search' | 'browse'
+  | 'reporting' | 'productivity' | 'notifications' | 'templates' | 'search' | 'browse' | 'github'
   | 'login' | 'register' | 'forgot' | 'reset' | 'confirm-email' | 'invite' | 'join' | 'public' | 'server' | 'quick-add' | 'not-found';
 export interface Route { name: RouteName; id: string; query: Record<string, string> }
 
 const NAMES = new Set<string>([
   'inbox', 'today', 'upcoming', 'assigned', 'filters-labels', 'project', 'label', 'filter', 'projects', 'workspace',
-  'reporting', 'productivity', 'notifications', 'templates', 'search', 'browse',
+  'reporting', 'productivity', 'notifications', 'templates', 'search', 'browse', 'github',
   'login', 'register', 'forgot', 'reset', 'confirm-email', 'invite', 'join', 'public', 'server', 'quick-add',
 ]);
 const NEEDS_ID = new Set(['project', 'label', 'filter', 'workspace', 'invite', 'public']);

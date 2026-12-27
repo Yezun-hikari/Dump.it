@@ -1,6 +1,6 @@
 # HTTP API
 
-Base path `/api/v1`, JSON in and out, `Authorization: Bearer <token>`. Field names and types: `packages/shared/src/types.ts`. Commands and their arguments: [COMMANDS.md](COMMANDS.md). More endpoints: [files, activity, productivity, import, templates, backups](API-CONTENT.md), [notifications, push, calendars, webhooks, mail](API-MESSAGING.md), [AI and MCP](API-ASSISTANT.md).
+Base path `/api/v1`, JSON in and out, `Authorization: Bearer <token>`. Field names and types: `packages/shared/src/types.ts`. Commands and their arguments: [COMMANDS.md](COMMANDS.md). More endpoints: [files, activity, productivity, import, templates, backups](API-CONTENT.md), [notifications, push, calendars, webhooks, mail](API-MESSAGING.md), [AI and MCP](API-ASSISTANT.md), [GitHub](API-GITHUB.md).
 
 **Errors**: `{ "error": { "code", "message" } }`
 
@@ -14,7 +14,9 @@ Base path `/api/v1`, JSON in and out, `Authorization: Bearer <token>`. Field nam
 | 429 | `rate_limited` |
 | 500 | `internal` |
 
-**Tokens**: session tokens (`ds_...`, 90 days, extended by use) may do everything. API tokens (`da_...`) have the scope `read` or `write` and cannot use `/auth/*` or `/admin/*`; `read` allows GET and `/sync` without commands.
+The GitHub endpoints have [codes of their own](API-GITHUB.md#errors).
+
+**Tokens**: session tokens (`ds_...`, 90 days, extended by use) may do everything. API tokens (`da_...`) have the scope `read` or `write` and cannot use `/auth/*`, `/admin/*` or `/github/*`; `read` allows GET and `/sync` without commands.
 
 **Lists** marked "paged": `?limit=` 1 to 200 (default 50) and `?cursor=`; answer `{ results, next_cursor }`, `next_cursor: null` = end.
 

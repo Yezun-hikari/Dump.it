@@ -14,7 +14,7 @@ Supplement to [API.md](API.md); same base path, errors and tokens. Uploads are `
 | `PUT /workspaces/:id/logo` | the same, team admins | the workspace. Remove with `workspace_update { logo_file_id: null }` |
 
 - Flow: upload, then `comment_add` with `file` = the answer, plus `duration_s` for a recording. The server replaces `name`, `size` and `mime` by its own data, so only `id` and `duration_s` matter.
-- `<img>`, `<audio>`, `<video>` and downloads cannot send a header: fetch a token first. The token stops working at once when the person loses access.
+- `<img>`, `<audio>`, `<video>` and downloads cannot send a header: fetch a token first. The Android app can load pictures with the header instead, see [Platform interface](PLATFORM.md#how-a-shell-connects). The token stops working at once when the person loses access.
 - A file belongs to the comment, person or team that uses it; before that only its uploader can read it. Files that nothing uses are deleted after 24 hours.
 - PNG, JPEG, GIF, WebP, AVIF, BMP, audio, video and PDF are sent `inline`, everything else (also SVG and HTML) as a download of type `application/octet-stream`.
 - Too large: 400 `limit`.

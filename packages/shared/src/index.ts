@@ -7,3 +7,4 @@ export * from './karma.ts';
 export * from './engine/index.ts';
 export * from './quickadd.ts';
 export * from './csv.ts';
+export * from './github.ts';

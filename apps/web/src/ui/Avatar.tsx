@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { COLORS, type UserPublic } from '@dumpit/shared';
-import { useFileUrl } from '../lib/files.ts';
+import { usePictureUrl } from '../lib/files.ts';
 import { Icon } from './Icon.tsx';
 
 // Dark enough for white initials.
@@ -15,7 +15,7 @@ function initials(name: string): string {
 export function Avatar({ user, size = 24, progress, status = true }: {
   user: Pick<UserPublic, 'id' | 'name' | 'avatar_file_id' | 'status'> & { is_deleted?: boolean } | undefined; size?: number; progress?: number; status?: boolean;
 }) {
-  const url = useFileUrl(user?.avatar_file_id);
+  const url = usePictureUrl(user?.avatar_file_id);
   const [broken, setBroken] = useState<string | null>(null);
   const name = user?.name ?? '';
   const tone = COLORS[TONES[[...(user?.id ?? '')].reduce((n, c) => n + c.charCodeAt(0), 0) % TONES.length]!];

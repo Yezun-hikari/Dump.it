@@ -21,6 +21,10 @@ export interface Config {
   aiModel: string | null;
   aiTranscribeModel: string | null;
   geocoderUrl: string | null; // Nominatim-compatible, without trailing slash
+  githubClientId: string | null; // OAuth app with device flow
+  /** Fixed, only tests change them. Without trailing slash. */
+  githubUrl: string;
+  githubApiUrl: string;
   webDist: string;
   maxUploadMb: number;
   /** CPU/memory cost of the password hash. Tests lower it. */
@@ -58,6 +62,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     aiModel: env.AI_MODEL || null,
     aiTranscribeModel: env.AI_TRANSCRIBE_MODEL || null,
     geocoderUrl: env.GEOCODER_URL ? new URL(env.GEOCODER_URL).href.replace(/\/+$/, '') : null,
+    githubClientId: env.GITHUB_CLIENT_ID || null,
+    githubUrl: 'https://github.com',
+    githubApiUrl: 'https://api.github.com',
     webDist: fileURLToPath(new URL('../../web/dist', import.meta.url)),
     maxUploadMb,
     scryptN: 2 ** 16,

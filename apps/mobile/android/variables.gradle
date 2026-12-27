@@ -9,6 +9,7 @@ ext {
     androidxFragmentVersion = '1.9.1'
     androidxWebkitVersion = '1.17.1'
     androidxWindowVersion = '1.5.1'
+    wearComposeVersion = '1.6.2'
     junitVersion = '4.13.2'
     cordovaAndroidVersion = '15.1.0'
 }

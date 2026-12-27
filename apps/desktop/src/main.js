@@ -1,6 +1,6 @@
 import {
   app, BrowserWindow, clipboard, globalShortcut, ipcMain, Menu, nativeImage, nativeTheme, net, Notification,
-  powerMonitor, protocol, screen, session, shell, Tray,
+  powerMonitor, protocol, screen, session, shell, systemPreferences, Tray,
 } from 'electron';
 import { randomUUID } from 'node:crypto';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -14,6 +14,7 @@ import { texts } from './texts.js';
 
 /** @import { Reminder, ShortcutId, Bounds } from './lib.js' */
 
+const MAC = process.platform === 'darwin';
 const APP_ID = 'app.dumpit.desktop'; // appId in electron-builder.json; Windows needs the same one to show notifications
 const HIDDEN = 'hidden'; // no dashes: Electron leaves switches out when it reads the autostart entry
 const asset = (/** @type {string} */ name) => join(app.getAppPath(), 'assets', name);
@@ -28,8 +29,12 @@ const CSP = [
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
 ]);
-app.setAppUserModelId(APP_ID);
-app.setToastActivatorCLSID('{0B0C1F0E-6C0B-4B7E-9C55-0D7B5A1F2E64}');
+if (!MAC) {
+  app.setAppUserModelId(APP_ID);
+  app.setToastActivatorCLSID('{0B0C1F0E-6C0B-4B7E-9C55-0D7B5A1F2E64}');
+}
+const startArgs = [...process.argv];
+app.on('open-url', (_, url) => startArgs.push(url)); // macOS can deliver the link before the app is ready
 
 if (app.requestSingleInstanceLock()) void app.whenReady().then(start);
 else app.quit();
@@ -43,7 +48,7 @@ function writeJson(/** @type {string} */ file, /** @type {unknown} */ value) {
 function start() {
   const t = texts(app.getLocale());
   const settingsFile = join(app.getPath('userData'), 'settings.json');
-  /** @type {{ device_id: string; shortcuts: Record<ShortcutId, string | null>; bounds?: Bounds; maximized?: boolean }} */
+  /** @type {{ device_id: string; shortcuts: Record<ShortcutId, string | null>; bounds?: Bounds; maximized?: boolean; start_minimized?: boolean }} */
   const settings = { device_id: randomUUID(), shortcuts: { ...DEFAULT_SHORTCUTS } };
   try { Object.assign(settings, JSON.parse(readFileSync(settingsFile, 'utf8'))); } catch { save(); }
   function save() { writeJson(settingsFile, settings); }
@@ -68,8 +73,10 @@ function start() {
 
   const PERMISSIONS = ['clipboard-sanitized-write', 'fullscreen', 'persistent-storage'];
   session.defaultSession.setPermissionRequestHandler((_, permission, callback, details) => {
-    callback(isAppUrl(details.requestingUrl) && (PERMISSIONS.includes(permission)
-      || (permission === 'media' && 'mediaTypes' in details && !details.mediaTypes?.includes('video'))));
+    const microphone = permission === 'media' && 'mediaTypes' in details && !details.mediaTypes?.includes('video');
+    const allowed = isAppUrl(details.requestingUrl) && (PERMISSIONS.includes(permission) || microphone);
+    if (MAC && allowed && microphone) void systemPreferences.askForMediaAccess('microphone').then(callback, () => callback(false));
+    else callback(allowed);
   });
   session.defaultSession.setPermissionCheckHandler((_, permission, origin, details) =>
     origin.replace(/\/$/, '') === ORIGIN && (PERMISSIONS.includes(permission) || (permission === 'media' && details.mediaType !== 'video')));
@@ -117,7 +124,7 @@ function start() {
   function createWindow(/** @type {string} */ path, /** @type {Electron.BrowserWindowConstructorOptions} */ options) {
     const win = new BrowserWindow({
       show: false,
-      icon: asset('icon.ico'),
+      ...(!MAC && { icon: asset('icon.ico') }),
       autoHideMenuBar: true,
       backgroundColor: nativeTheme.shouldUseDarkColors ? '#191713' : '#ffffff',
       ...options,
@@ -133,8 +140,9 @@ function start() {
     ...visibleBounds(settings.bounds, screen.getAllDisplays().map((d) => d.workArea)),
     webPreferences: { backgroundThrottling: false }, // keeps syncing in the tray
   });
+  const startHidden = process.argv.includes(HIDDEN) || (MAC && !!settings.start_minimized && app.getLoginItemSettings().wasOpenedAtLogin);
   // After a start by link the window is already visible, and the event can still come when the user has closed it.
-  if (!process.argv.includes(HIDDEN)) main.once('ready-to-show', () => { if (!shownBefore) showMain(); });
+  if (!startHidden) main.once('ready-to-show', () => { if (!shownBefore) showMain(); });
   function saveBounds() {
     settings.bounds = main.getNormalBounds();
     settings.maximized = main.isMaximized();
@@ -144,7 +152,7 @@ function start() {
     saveBounds();
     if (quitting) return;
     event.preventDefault();
-    main.hide();
+    hideMain();
   });
   main.on('session-end', saveBounds);
   main.on('show', drawBadge); // Windows forgets it together with the taskbar button
@@ -157,6 +165,11 @@ function start() {
     if (main.isMinimized()) main.restore();
     main.show();
     main.focus();
+  }
+  function hideMain() {
+    if (!MAC || !main.isFullScreen()) return main.hide();
+    main.once('leave-full-screen', () => main.hide()); // hidden at once, it would leave an empty black space
+    main.setFullScreen(false);
   }
   function emit(/** @type {string} */ event, /** @type {unknown} */ payload) {
     if (mainStarted) main.webContents.send('event', event, payload);
@@ -171,6 +184,7 @@ function start() {
     win.once('ready-to-show', () => win.show());
   }
   function drawBadge() {
+    if (MAC) { app.setBadgeCount(badge); return; }
     const image = badge ? badges.crop({ x: (Math.min(badge, 100) - 1) * 32, y: 0, width: 32, height: 32 }) : null;
     main.setOverlayIcon(image, badge ? String(badge) : '');
   }
@@ -183,6 +197,7 @@ function start() {
     const win = createWindow(path, {
       width: w, height: 420, x: Math.round(x + (width - w) / 2), y: Math.round(y + height * 0.2),
       minWidth: 320, minHeight: 200, frame: false, alwaysOnTop: true, skipTaskbar: true, maximizable: false, fullscreenable: false,
+      ...(MAC && { type: 'panel' }), // opens above full-screen apps and leaves the other app active
     });
     quickAdd = win;
     win.setMenu(null);
@@ -194,7 +209,7 @@ function start() {
   const actions = {
     quick_add: () => openQuickAdd('/quick-add'),
     ramble: () => openQuickAdd('/quick-add?ramble=1'),
-    toggle_app: () => { if (main.isFocused()) main.hide(); else showMain(); },
+    toggle_app: () => { if (main.isFocused()) hideMain(); else showMain(); },
   };
   /** @returns {boolean} */
   function register(/** @type {ShortcutId} */ id, /** @type {string} */ accelerator) {
@@ -203,9 +218,9 @@ function start() {
     try { return !globalShortcut.isRegistered(accelerator) && globalShortcut.register(accelerator, actions[id]); } catch { return false; }
   }
 
-  const tray = new Tray(asset('icon.ico'));
+  const tray = new Tray(asset(MAC ? 'trayTemplate.png' : 'icon.ico'));
   tray.setToolTip('Dump.it');
-  tray.on('click', showMain);
+  if (!MAC) tray.on('click', showMain); // there a click opens the menu
   function updateTray() {
     const item = (/** @type {ShortcutId} */ id, /** @type {string} */ label) => {
       const accelerator = settings.shortcuts[id];
@@ -224,35 +239,49 @@ function start() {
   }
   updateTray();
 
+  /** @type {Electron.MenuItemConstructorOptions[]} */
+  const appMenu = [{ label: 'Dump.it', submenu: [
+    { role: 'about', label: t.about }, { type: 'separator' },
+    { role: 'hide', label: t.hide }, { role: 'hideOthers', label: t.hide_others }, { role: 'unhide', label: t.unhide }, { type: 'separator' },
+    { role: 'quit', label: t.quit_app },
+  ] }];
+  /** @type {Electron.MenuItemConstructorOptions[]} */
+  const windowMenu = [{ role: 'window', label: t.window, submenu: [
+    { role: 'minimize', label: t.minimize }, { role: 'zoom', label: t.zoom }, { type: 'separator' }, { role: 'front', label: t.front },
+  ] }];
   Menu.setApplicationMenu(Menu.buildFromTemplate([
+    ...(MAC ? appMenu : []),
     { label: t.file, submenu: [
-      { label: t.new_window, accelerator: 'Ctrl+Shift+N', click: () => {
+      { label: t.new_window, accelerator: 'CmdOrCtrl+Shift+N', click: () => {
         const url = BrowserWindow.getFocusedWindow()?.webContents.getURL();
         openWindow((url && new URL(url).hash.slice(1)) || '/');
       } },
-      { label: t.new_home, accelerator: 'Ctrl+Alt+Shift+N', click: () => openWindow('/') },
-      { role: 'close', label: t.close }, { type: 'separator' }, { role: 'quit', label: t.quit },
+      { label: t.new_home, accelerator: 'CmdOrCtrl+Alt+Shift+N', click: () => openWindow('/') },
+      { role: 'close', label: t.close },
+      ...(MAC ? [] : /** @type {Electron.MenuItemConstructorOptions[]} */ ([{ type: 'separator' }, { role: 'quit', label: t.quit }])),
     ] },
     { label: t.edit, submenu: [
       { role: 'undo', label: t.undo }, { role: 'redo', label: t.redo }, { type: 'separator' },
       { role: 'cut', label: t.cut }, { role: 'copy', label: t.copy }, { role: 'paste', label: t.paste }, { role: 'selectAll', label: t.select_all },
     ] },
     { label: t.view, submenu: [
-      { label: t.on_top, accelerator: 'Ctrl+F11', click: (_, win) => win?.setAlwaysOnTop(!win.isAlwaysOnTop()) },
+      { label: t.on_top, accelerator: 'CmdOrCtrl+F11', click: (_, win) => win?.setAlwaysOnTop(!win.isAlwaysOnTop()) },
       { type: 'separator' }, { role: 'reload', label: t.reload },
       { role: 'zoomIn', label: t.zoom_in }, { role: 'zoomOut', label: t.zoom_out }, { role: 'resetZoom', label: t.zoom_reset },
       { role: 'togglefullscreen', label: t.fullscreen }, { role: 'toggleDevTools', label: t.devtools },
     ] },
+    ...(MAC ? windowMenu : []),
   ]));
 
   /** Keeps the objects alive: a collected notification no longer reports clicks. @type {Map<string, Notification>} */
   const shown = new Map();
   function notify(/** @type {ReturnType<typeof notification>} */ n, /** @type {Reminder | undefined} */ reminder) {
+    if (MAC) shown.get(n.tag)?.close(); // otherwise its garbage collection later removes the new one with the same id
     const toast = new Notification({
       id: n.tag.slice(-64), // limit of Windows
       title: n.title,
       body: n.body,
-      icon: asset('icon.ico'),
+      ...(!MAC && { icon: asset('icon.ico') }),
       ...(reminder && { actions: [{ type: 'button', text: t.complete }, { type: 'button', text: t.snooze(reminder.snooze_minutes) }] }),
       ...(reminder?.is_urgent && { urgency: 'critical', timeoutType: 'never' }),
     });
@@ -315,10 +344,17 @@ function start() {
     return true;
   });
   handle('getAutostart', () => {
+    if (MAC) return { enabled: app.getLoginItemSettings().openAtLogin, minimized: !!settings.start_minimized };
     const item = app.getLoginItemSettings().launchItems.find((i) => i.name === APP_ID);
     return { enabled: !!item?.enabled, minimized: !!item?.args.includes(HIDDEN) };
   });
   handle('setAutostart', (/** @type {any} */ value) => {
+    if (MAC) { // a login item has no arguments
+      settings.start_minimized = value?.minimized === true;
+      save();
+      app.setLoginItemSettings({ openAtLogin: value?.enabled === true });
+      return;
+    }
     app.setLoginItemSettings({ name: APP_ID, openAtLogin: value?.enabled === true, args: value?.minimized === true ? [HIDDEN] : [] });
   });
 
@@ -327,7 +363,12 @@ function start() {
     if (link) open(link);
     else showMain();
   });
+  app.on('activate', (_, hasVisibleWindows) => { if (!hasVisibleWindows) showMain(); });
+  app.on('open-url', (_, url) => {
+    const target = deepLink([url]);
+    if (target) open(target);
+  });
   app.on('before-quit', () => { quitting = true; });
-  const link = deepLink(process.argv);
+  const link = deepLink(startArgs);
   if (link) open(link);
 }
