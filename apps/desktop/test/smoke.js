@@ -155,6 +155,7 @@ try {
   await calls(`dumpitNative.openWindow('/upcoming')`);
   assert.match((await extra).url(), /#\/upcoming/);
   await (await extra).close();
+  await until(async () => await windowCount() === 1, 'second window closed'); // below, the first window of the list must be the main one
   step('second window');
 
   if (process.argv.includes('--autostart')) {
