@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type Dra
 import type { FileRef } from '@dumpit/shared';
 import { t } from '../../i18n/index.ts';
 import { uploadFile } from '../../lib/api.ts';
-import { useFileUrl } from '../../lib/files.ts';
+import { useFileUrl, usePictureUrl } from '../../lib/files.ts';
 import { errorText } from '../../lib/hooks.ts';
 import { platform } from '../../lib/platform.ts';
 import { Button, Dialog, Icon, IconButton } from '../../ui/index.ts';
@@ -92,17 +92,21 @@ export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s
 
 /** Preview of an attachment. The address contains a token for this file that works for a short time. */
 export function FileView({ file }: { file: FileRef }) {
-  const url = useFileUrl(file.id);
   const [large, setLarge] = useState(false);
+  // Android may refuse the address (see usePictureUrl). Only then the picture is fetched, because that loads all of it at once.
+  const [blocked, setBlocked] = useState(false);
   const [broken, setBroken] = useState(false);
   const kind = file.mime.split('/')[0];
   const image = kind === 'image' && !/svg/.test(file.mime) && !broken;
+  const url = useFileUrl(file.id);
+  const fetched = usePictureUrl(blocked ? file.id : null);
+  const picture = blocked ? fetched : url;
   const details = [sizeText(file.size, document.documentElement.lang), file.duration_s !== undefined && clock(file.duration_s)].filter(Boolean).join(' · ');
-  if (image && url) {
+  if (image && picture) {
     return (
       <>
-        <button type="button" className="file-image" aria-label={t('detail.file_open', { name: file.name })} onClick={() => setLarge(true)}><img src={url} alt={t('detail.file_image', { name: file.name })} loading="lazy" onError={() => setBroken(true)} /></button>
-        {large && <Dialog title={file.name} size="full" className="file-large" onClose={() => setLarge(false)}><img src={url} alt={t('detail.file_image', { name: file.name })} /></Dialog>}
+        <button type="button" className="file-image" aria-label={t('detail.file_open', { name: file.name })} onClick={() => setLarge(true)}><img src={picture} alt={t('detail.file_image', { name: file.name })} loading="lazy" onError={() => (platform.kind === 'android' && !blocked ? setBlocked(true) : setBroken(true))} /></button>
+        {large && <Dialog title={file.name} size="full" className="file-large" onClose={() => setLarge(false)}><img src={picture} alt={t('detail.file_image', { name: file.name })} /></Dialog>}
       </>
     );
   }

@@ -15,6 +15,9 @@ The same web app (`apps/web/dist`) runs in the browser, in Electron and in Capac
 Without a stored server address the app shows its own screen for it (`platform.needsServerUrl`). The app then calls
 `<server>/api/v1/...` across origins; the server allows this with CORS. Self-hosters use plain `http://` in the home
 network, so the shell must allow mixed content or cleartext traffic for the API and the WebSocket.
+On Android Chromium still blocks `<img>`, `<audio>` and `<video>` from `http://<IP address>`, whatever the web view allows.
+There the app loads pictures with `fetch` and shows them as blobs (`usePictureUrl` in `lib/files.ts`), attached ones only
+after `<img>` has failed. Audio and video are not covered: the player stays empty, but the link opens the file in the browser.
 The session is kept in `localStorage`, tasks and unsent commands in IndexedDB: the origin must never change between versions.
 
 ## Members

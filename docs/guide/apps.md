@@ -46,6 +46,8 @@ Download the [APK](https://github.com/Yezun-hikari/Dump.it/releases/latest/downl
 - **Share** text, links and files from other apps as a task or comment
 - **Reminders** without Google services. Urgent ones ring like an alarm; choose the device for them under **Settings → Reminders**
 
+If the server address is an IP address with `http://`, such as `http://192.168.1.10:8080`, recordings and videos in comments do not play inside the app. Tap the file to open it in the browser, or use [HTTPS](../SELF-HOSTING.md#https).
+
 ## Wear OS
 
 The watch app shows overdue tasks and those of today, completes them and adds new ones by voice or keyboard. Tasks added without a connection are sent the next time you open the app. The watch talks to your server directly and needs neither the phone app nor Google Play.
