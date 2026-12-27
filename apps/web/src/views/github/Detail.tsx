@@ -11,7 +11,8 @@ import { toast } from '../../lib/toast.ts';
 import { Button, confirm, Dialog, EmptyState, Icon, IconButton, Link, MenuButton, Popover, Spinner, type MenuItems } from '../../ui/index.ts';
 import { copy, when } from '../settings/parts.tsx';
 import { mergeDetail, parseIssue } from './data.ts';
-import { AssigneePicker, Composer, Connected, Label, LabelPicker, lookOf, Person, personName, Problem, StateIcon, Text } from './parts.tsx';
+import { Html } from './Html.tsx';
+import { AssigneePicker, Composer, Connected, Label, LabelPicker, lookOf, Person, personName, Problem, StateIcon } from './parts.tsx';
 
 const REACTIONS = Object.entries(GITHUB_REACTIONS) as [GithubReaction, string][];
 
@@ -119,7 +120,7 @@ function CommentItem({ comment, repo, people, canReact, onChange, onDelete }: {
             onChange(await api.patch<GithubComment>(`/github/comments/${encodeURIComponent(comment.id)}`, { body }));
             setEditing(false);
           }} />
-        ) : <Text body={comment.body} />}
+        ) : <Html html={comment.body_html} base={comment.url} />}
         <Reactions subject_id={comment.id} reactions={comment.reactions} enabled={canReact} onChange={(reactions) => onChange({ reactions })} />
       </div>
     </li>
@@ -183,7 +184,7 @@ function Detail({ detail, change, onClose }: { detail: GithubDetail; change(f: (
               <span>{t('github.opened_by', { name: personName(detail.author), date: when(detail.created_at) })} · {t('github.updated', { date: when(detail.updated_at) })}</span>
             </p>
           </div>
-          <Text body={detail.body} />
+          <Html html={detail.body_html} base={detail.url} />
           <Reactions subject_id={detail.id} reactions={detail.reactions} enabled={can.react} onChange={(reactions) => change((old) => ({ ...old, reactions }))} />
           <h2>{t('detail.comments')} <small className="hint">{detail.comment_count}</small></h2>
           <section className="comments" aria-label={t('detail.comments')}>

@@ -76,7 +76,7 @@ async function client(server: FakeServer, options: Partial<SyncOptions> = {}, db
 const add = (id: ID, content = id) => ({ type: 'task_add', args: { id, content, project_id: INBOX } });
 const names = (c: SyncClient | FakeServer) => (c.store.list('task', {}) as Task[]).map((t) => t.content).sort();
 
-beforeEach(() => { vi.useFakeTimers(); vi.spyOn(Math, 'random').mockReturnValue(0.5); });
+beforeEach(() => { vi.useFakeTimers({ now: new Date(NOW) }); vi.spyOn(Math, 'random').mockReturnValue(0.5); });
 afterEach(async () => {
   for (const c of open.splice(0)) await c.close();
   vi.useRealTimers();

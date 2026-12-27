@@ -2,7 +2,7 @@
 
 Part of [API.md](API.md); the same base path and errors apply. All endpoints below need a login. API tokens get `403 forbidden`, because they would otherwise give access to GitHub.
 
-The types are in [`packages/shared/src/github.ts`](../packages/shared/src/github.ts). The server calls GitHub with the token of the user for every request and stores no issues. Setup: [Self-hosting](SELF-HOSTING.md#github).
+The types are in [`packages/shared/src/github.ts`](../packages/shared/src/github.ts). The server calls GitHub with the token of the user for every request and stores no issues. `body_html` is HTML rendered by GitHub and passed on unfiltered, so clients must filter it before they show it. Setup: [Self-hosting](SELF-HOSTING.md#github).
 
 ## Connection
 
@@ -28,6 +28,7 @@ The types are in [`packages/shared/src/github.ts`](../packages/shared/src/github
 | `POST /github/items/:owner/:repo/:number/task` | `project_id?` | `{ task_id }`: 201 for a new task, 200 if there is one already. 400 for pull requests |
 | `GET /github/repos/:owner/:repo` | | `GithubRepoDetail` |
 | `GET /github/repos/:owner/:repo/people` | `?q=`, `for=mention\|assign` | `{ results: GithubUser[] }`, at most 10 |
+| `POST /github/preview` | `GithubPreview`: `text`, `repo?` (the target of short references such as `#1`) | `{ html }`, `text` rendered by GitHub, also unfiltered |
 
 ## Comments and reactions
 

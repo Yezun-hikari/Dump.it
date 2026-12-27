@@ -52,8 +52,9 @@ export interface GithubItem {
 export interface GithubItems { items: GithubItem[]; total: number; next_cursor: string | null }
 
 export interface GithubReactions { content: GithubReaction; count: number; mine: boolean }
+/** `body` is the Markdown for editing, `body_html` the same text rendered by GitHub: only for reading, and never to be inserted unfiltered. */
 export interface GithubComment {
-  id: string; url: string; author: string | null; body: string; created_at: ISODateTime; updated_at: ISODateTime;
+  id: string; url: string; author: string | null; body: string; body_html: string; created_at: ISODateTime; updated_at: ISODateTime;
   is_edited: boolean; is_mine: boolean; can_edit: boolean; can_delete: boolean; // the last two only for own comments
   reactions: GithubReactions[];
 }
@@ -63,7 +64,7 @@ export interface GithubComments { comments: GithubComment[]; older_cursor: strin
 /** GET /github/items/:owner/:repo/:number */
 export interface GithubDetail extends GithubItem, GithubComments {
   id: string; // global node id, the `subject_id` for comments and reactions
-  body: string; reactions: GithubReactions[]; is_locked: boolean;
+  body: string; body_html: string; reactions: GithubReactions[]; is_locked: boolean;
   /** What GitHub allows. Pull requests never have can_close, can_reopen, can_label, can_assign. */
   can: { comment: boolean; react: boolean; close: boolean; reopen: boolean; label: boolean; assign: boolean };
   task_id: ID | null; // the task that was made from this issue, if it still exists
@@ -76,6 +77,9 @@ export interface GithubItemPatch {
 }
 /** POST /github/items */
 export interface GithubNewIssue { repo: GithubRepoName; title: string; body?: string; labels?: string[]; assignees?: string[] }
+
+/** POST /github/preview. `repo` gives short references like "#1" their target. */
+export interface GithubPreview { text: string; repo?: GithubRepoName }
 
 /** GET /github/repos/:owner/:repo */
 export interface GithubRepoDetail { name: GithubRepoName; can_create: boolean; can_triage: boolean; labels: GithubLabel[] }

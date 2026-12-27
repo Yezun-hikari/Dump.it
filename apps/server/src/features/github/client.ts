@@ -2,7 +2,7 @@ import type { AppContext } from '../../context.ts';
 import { ApiError, invalid } from '../../errors.ts';
 import { type Answer, request } from '../messaging/net.ts';
 
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_BYTES = 32 * 1024 * 1024; // 51 texts of 65,536 characters at once, and the HTML of each is about three times as long
 const RATE_LIMIT = /rate limit/i;
 
 const MESSAGES = {
@@ -51,13 +51,14 @@ async function send(hub: Hub, method: string, url: URL, body: string | undefined
   return answer;
 }
 
-/** `path` without a leading slash, its variable parts made with segment(). */
-export async function rest<T>(hub: Hub, method: string, path: string, body?: object): Promise<T> {
+/** `path` without a leading slash, its variable parts made with segment(). With `raw` a successful answer is the text itself, not JSON. */
+export async function rest<T>(hub: Hub, method: string, path: string, body?: object, raw = false): Promise<T> {
   let answer: Answer;
   let data: unknown;
   try {
     answer = await send(hub, method, new URL(`${hub.app.config.githubApiUrl}/${path}`), body && JSON.stringify(body));
     const ok = answer.status >= 200 && answer.status < 300;
+    if (ok && raw) return answer.body.toString('utf8') as T;
     // Errors of a proxy in between are HTML; there the status says enough.
     if (answer.body.length) data = ok || answer.headers['content-type']?.includes('json') ? parse(answer.body) : null;
     if (ok) return data as T;

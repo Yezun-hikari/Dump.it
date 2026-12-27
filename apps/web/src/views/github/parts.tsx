@@ -3,17 +3,17 @@ import { GITHUB_LIMITS, type GithubItem, type GithubLabel, type GithubRepoDetail
 import { t } from '../../i18n/index.ts';
 import { api, ApiError } from '../../lib/api.ts';
 import { githubDraft, githubDrafts, githubFailed, githubStatus, githubUsable, loadGithubStatus, noteGithubError } from '../../lib/github.ts';
-import { githubText } from '../../lib/githubText.ts';
 import { errorText, useAction } from '../../lib/hooks.ts';
 import { useLayer } from '../../lib/layers.ts';
 import { setQuery } from '../../lib/router.ts';
 import { getClient } from '../../lib/session.ts';
 import { toast } from '../../lib/toast.ts';
-import { Avatar, Button, confirm, EmptyState, Icon, IconButton, Markdown, Popover, Spinner } from '../../ui/index.ts';
+import { Avatar, Button, confirm, EmptyState, Icon, IconButton, Popover, Spinner } from '../../ui/index.ts';
 import type { IconName } from '../../ui/icons.ts';
 import { search } from '../task/logic.ts';
 import { PickList } from '../task/PickList.tsx';
 import { TokenInput } from '../task/TokenInput.tsx';
+import { Html } from './Html.tsx';
 import '../../styles/task.css';
 import '../../styles/github.css';
 
@@ -61,15 +61,10 @@ export function StateIcon({ item }: { item: Look }) {
 export const Dot = ({ color }: { color: string }) => <i className="gh-dot" style={/^[0-9a-f]{6}$/i.test(color) ? { background: `#${color}` } : undefined} />;
 export const Label = ({ label }: { label: GithubLabel }) => <span className="gh-label" title={label.description ?? undefined}><Dot color={label.color} />{label.name}</span>;
 export const personName = (login: string | null) => login ?? t('detail.deleted_user');
-/** Pictures of GitHub are not allowed by the security header, so there are only initials. */
+/** Only initials: the server does not pass the pictures of people on. */
 export const Person = ({ login, size }: { login: string | null; size: number }) => (
   <Avatar user={login ? { id: login, name: login, avatar_file_id: null, status: null } : undefined} size={size} status={false} />
 );
-
-export function Text({ body }: { body: string }) {
-  const text = githubText(body, t('github.image'));
-  return text ? <div className="gh-text"><Markdown text={text} /></div> : <p className="hint">{t('github.no_text')}</p>;
-}
 
 // ---------- people and labels ----------
 /** People of a repository. `ask` loads those that match, what was loaded once is kept. `answer` belongs to the last query. */
@@ -158,6 +153,22 @@ export const tooLong = (text: string) => {
   return true;
 };
 
+/** GitHub renders the text, so it looks the same there. */
+function Preview({ text, repo, onFail }: { text: string; repo: GithubRepoName | null; onFail(): void }) {
+  const [html, setHtml] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    setHtml(null);
+    api.post<{ html: string }>('/github/preview', { text, ...(repo && { repo }) }).then((r) => { if (active) setHtml(r.html); }, (e: unknown) => {
+      if (!active) return noteGithubError(e);
+      githubFailed(e);
+      onFail();
+    });
+    return () => { active = false; };
+  }, [text, repo]);
+  return html === null ? <Spinner /> : <Html html={html} base={repo ? `https://github.com/${repo}/issues/` : undefined} />;
+}
+
 /** Markdown with suggestions after "@" and a preview. `people`: those of the thread, suggested first. */
 export function TextInput({ repo, people = [], value, onChange, label, onSend, autoFocus, children }: {
   repo: GithubRepoName | null; people?: string[]; value: string; onChange(text: string): void; label: string; onSend(): void; autoFocus?: boolean; children?: ReactNode;
@@ -170,7 +181,7 @@ export function TextInput({ repo, people = [], value, onChange, label, onSend, a
   const all: GithubUser[] = [...people.map((login) => found.find((u) => u.login === login) ?? { login, name: null }), ...found.filter((u) => !people.includes(u.login))];
   return (
     <>
-      {preview ? <Text body={value} /> : (
+      {preview ? <Preview text={value} repo={repo} onFail={() => setPreview(false)} /> : (
         <TokenInput ref={input} value={value} markdown label={label} placeholder={label} enterKeyHint="enter"
           onChange={(text) => {
             onChange(text);
@@ -183,7 +194,7 @@ export function TextInput({ repo, people = [], value, onChange, label, onSend, a
           })))} />
       )}
       <footer>
-        <IconButton icon={preview ? 'edit' : 'eye'} size={18} label={t(preview ? 'github.write' : 'github.preview')} disabled={!value.trim()} onClick={() => setPreview(!preview)} />
+        <IconButton icon={preview ? 'edit' : 'eye'} size={18} label={t(preview ? 'github.write' : 'github.preview')} disabled={!value.trim()} onClick={() => { if (preview || !tooLong(value)) setPreview(!preview); }} />
         <span className="spacer" />
         {children}
       </footer>
