@@ -53,7 +53,9 @@ The number next to **Unread** is the only notice: Dump.it sends no push messages
 
 What you may do depends on your rights in the repository. In pull requests you can read the conversation, reply and react. Diffs, reviews and merging stay on GitHub.
 
-Images appear as links, and HTML in a text is not rendered.
+Descriptions and comments look like on GitHub: tables, task lists, alerts, coloured code, sections to open, and links to people, issues and commits. The preview while writing also comes from GitHub. Diagrams and formulas appear as their source, videos as links.
+
+Images are loaded directly from GitHub, which sees your IP address when you open a text with images, as on its own website. Images that GitHub does not deliver itself appear as links.
 
 ## Issues as tasks
 

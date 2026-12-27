@@ -70,6 +70,16 @@ describe.each(['en', 'de'] as const)('GitHub in the demo in %s', (lang) => {
     expect((await react(false)).data.reactions.some((r) => r.content === 'HEART')).toBe(false);
   });
 
+  it('renders texts like GitHub', async () => {
+    const preview = async (text: string) => (await call<{ html: string }>('POST', '/preview', { text })).data.html;
+    expect(await preview('| a | b |\n|---|:-:|\n| **c** | |')).toBe('<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td><strong>c</strong></td><td></td></tr></tbody></table>');
+    expect(await preview('### T\n\n- [x] a\n- [ ] b\n\n```\n<b>\n\n|\n```')).toBe('<h3>T</h3>\n<ul><li class="task-list-item"><input type="checkbox" checked> a</li><li class="task-list-item"><input type="checkbox"> b</li></ul>\n<pre><code>&lt;b&gt;\n\n|</code></pre>');
+    expect(await preview('<!-- x -->\n## a\n\nb\nc')).toBe('<h2>a</h2>\n<p>b<br>c</p>');
+    const { data } = await call<GithubDetail>('GET', item);
+    expect(data.body_html).toMatch(/<details>.*<pre>.*&lt;br&gt;.*<\/details>/s);
+    expect(data.comments[0]!.body_html).toMatch(/^<p>/);
+  });
+
   it('completes the linked task when the issue is closed, but does not reopen it', async () => {
     const { data: { task_id } } = await call<{ task_id: string }>('POST', `${item}/task`);
     expect((await call<{ task_id: string }>('POST', `${item}/task`)).data.task_id).toBe(task_id);

@@ -292,6 +292,7 @@ it('serves the web app with a strict policy, and JSON errors below /api', async 
     const res = await get(url);
     expect([url, res.statusCode, res.body]).toEqual([url, 200, '<title>Dump.it</title>']);
     expect(res.headers['content-security-policy']).toContain("script-src 'self';");
+    expect(res.headers['content-security-policy']).toContain("img-src 'self' data: blob: https://github.com https://*.githubusercontent.com https://github.githubassets.com;");
     expect(res.headers).toMatchObject({ 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' });
     expect(res.headers['strict-transport-security']).toBeDefined();
   }

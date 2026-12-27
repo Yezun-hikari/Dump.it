@@ -21,7 +21,7 @@ export default define({
 
   issue: 'Issue', pull: 'Pull request', state_open: 'Open', state_completed: 'Completed', state_skipped: 'Not planned', state_merged: 'Merged', state_draft: 'Draft', state_closed: 'Closed',
   labels: 'Labels', assignees: 'Assignees', label_search: 'Search labels', n_comments: ['{n} comment', '{n} comments'],
-  opened_by: 'Opened by {name}, {date}', updated: 'Updated {date}', no_text: 'No description', image: 'Image', older: 'Show older comments',
+  opened_by: 'Opened by {name}, {date}', updated: 'Updated {date}', no_text: 'No description', image: 'Image', video: 'Video', table: 'Table', older: 'Show older comments',
   not_found: 'Not found on GitHub', not_found_text: 'It does not exist, or you have no access.',
   locked: 'This conversation is locked.', no_comment: 'You cannot comment here.', pull_hint: 'Changes, reviews and merging are on GitHub.',
   close: 'Close issue', close_completed: 'As completed', close_skipped: 'As not planned', reopen: 'Reopen',
@@ -52,7 +52,7 @@ export default define({
 
   issue: 'Issue', pull: 'Pull Request', state_open: 'Offen', state_completed: 'Erledigt', state_skipped: 'Nicht geplant', state_merged: 'Gemergt', state_draft: 'Entwurf', state_closed: 'Geschlossen',
   labels: 'Labels', assignees: 'Zugewiesen', label_search: 'Labels suchen', n_comments: ['{n} Kommentar', '{n} Kommentare'],
-  opened_by: 'Erstellt von {name}, {date}', updated: 'Geändert {date}', no_text: 'Keine Beschreibung', image: 'Bild', older: 'Ältere Kommentare anzeigen',
+  opened_by: 'Erstellt von {name}, {date}', updated: 'Geändert {date}', no_text: 'Keine Beschreibung', image: 'Bild', video: 'Video', table: 'Tabelle', older: 'Ältere Kommentare anzeigen',
   not_found: 'Auf GitHub nicht gefunden', not_found_text: 'Das gibt es nicht, oder du hast keinen Zugriff.',
   locked: 'Diese Unterhaltung ist gesperrt.', no_comment: 'Du kannst hier nicht kommentieren.', pull_hint: 'Änderungen, Reviews und das Mergen findest du auf GitHub.',
   close: 'Issue schließen', close_completed: 'Als erledigt', close_skipped: 'Als nicht geplant', reopen: 'Wieder öffnen',

@@ -1,17 +1,40 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import {
   GITHUB_LIMITS, GITHUB_REACTIONS, GITHUB_REPO,
-  type GithubComment, type GithubDetail, type GithubItem, type GithubItemPatch, type GithubLabel, type GithubNewIssue, type GithubReaction, type GithubReactions, type GithubRepo, type GithubStatus, type GithubUnreadItem, type GithubUser, type Lang,
+  type GithubComment, type GithubDetail, type GithubItem, type GithubItemPatch, type GithubLabel, type GithubNewIssue, type GithubPreview, type GithubReaction, type GithubReactions, type GithubRepo, type GithubStatus, type GithubUnreadItem, type GithubUser, type Lang,
 } from '@dumpit/shared';
+import { Markdown } from '../ui/Markdown.tsx';
 import { DemoError, type DemoServer } from './server.ts';
 
 const ME = 'alex-winter-demo';
 /** Fewer than on the real server, so that "older comments" can be seen. */
 const COMMENTS = 5;
-type Stored = Omit<GithubDetail, 'can' | 'comment_count' | 'older_cursor'>;
+type Stored = Omit<GithubDetail, 'can' | 'comment_count' | 'older_cursor' | 'body_html'>;
 type Repo = GithubRepo & { can_triage: boolean; labels: GithubLabel[] };
 
 const missing = () => new DemoError(404, 'not_found');
 const need = <T>(value: T | undefined): T => { if (value === undefined) throw missing(); return value; };
+
+/**
+ * Stands in for GitHub, which renders the texts on the real server.
+ * shortcut: blocks end at an empty line and only tables, tasks and HTML on its own lines go beyond ui/Markdown.tsx; more when a text of the demo needs it.
+ */
+function html(body: string): string {
+  const blocks = body.replace(/\r\n?/g, '\n').replace(/^<!--[^]*?-->\n?/gm, '').match(/^```[^]*?(?:^```|(?![^]))|^[^\n][^]*?(?=\n\s*\n|\n```|(?![^]))/gm) ?? [];
+  return blocks.map((block) => {
+    if (/^<[!/a-z]/i.test(block)) return block;
+    const [head, line, ...rows] = block.split('\n').map((row) => row.replace(/^\||\|$/g, '').split('|'));
+    if (block.startsWith('|') && line?.every((c) => /^\s*:?-+:?\s*$/.test(c))) {
+      const row = (cells: string[], tag: string) => `<tr>${cells.map((c) => `<${tag}>${html(c.trim()).replace(/^<p>|<\/p>$/g, '')}</${tag}>`).join('')}</tr>`;
+      return `<table><thead>${row(head!, 'th')}</thead><tbody>${rows.map((x) => row(x, 'td')).join('')}</tbody></table>`;
+    }
+    const markup = renderToStaticMarkup(createElement(Markdown, { text: block })).replace(/^<div class="markdown">|<\/div>$/g, '');
+    return (block.startsWith('```') ? markup : markup.replace(/\n/g, '<br>'))
+      .replace(/<(\/?)h([3-6])>/g, (_, end: string, level: string) => `<${end}h${Number(level) - 2}>`)
+      .replace(/<li>\[([ xX])\] /g, (_, mark: string) => `<li class="task-list-item"><input type="checkbox"${mark === ' ' ? '' : ' checked'}> `);
+  }).join('\n');
+}
 
 /** GitHub of the demo page: invented people and repositories, everything in memory. */
 export class DemoGithub {
@@ -86,7 +109,7 @@ export class DemoGithub {
   private comment(url: string, author: string, body: string, created_at: string, reactions: GithubReactions[] = []): GithubComment {
     const id = `comment-${++this.count}`;
     const mine = author === ME;
-    return { id, url: `${url}#${id}`, author, body, created_at, updated_at: created_at, is_edited: false, is_mine: mine, can_edit: mine, can_delete: mine, reactions };
+    return { id, url: `${url}#${id}`, author, body, body_html: html(body), created_at, updated_at: created_at, is_edited: false, is_mine: mine, can_edit: mine, can_delete: mine, reactions };
   }
   private find(repo: string, number: number): Stored { return need(this.items.find((x) => x.number === number && x.repo.toLowerCase() === repo.toLowerCase())); }
   private repo(name: string): Repo { return need(this.repos.find((r) => r.name.toLowerCase() === name.toLowerCase())); }
@@ -97,7 +120,7 @@ export class DemoGithub {
     const close = !x.is_pr && (change || x.author === ME);
     const from = Math.max(0, x.comments.length - COMMENTS);
     return {
-      ...x, comment_count: x.comments.length, comments: x.comments.slice(from), older_cursor: from ? String(from) : null,
+      ...x, body_html: html(x.body), comment_count: x.comments.length, comments: x.comments.slice(from), older_cursor: from ? String(from) : null,
       can: { comment, react: !x.is_locked, close: close && x.state === 'open', reopen: close && x.state === 'closed', label: change, assign: change },
       task_id: x.task_id && this.server.store.get('task', x.task_id) ? x.task_id : null,
     };
@@ -173,6 +196,7 @@ export class DemoGithub {
       case 'POST /github/items': return this.create(body as GithubNewIssue);
       case 'POST /github/reactions': return this.react(body as Parameters<DemoGithub['react']>[0]);
       case 'GET /github/unread': return { supported: true, count: this.unread.length, has_more: false, items: this.unread };
+      case 'POST /github/preview': return { html: html((body as GithubPreview).text) };
       case 'POST /github/comments': {
         const { subject_id, body: written } = body as { subject_id: string; body: string };
         const item = need(this.items.find((x) => x.id === subject_id));
@@ -194,7 +218,8 @@ export class DemoGithub {
       if (!old.is_mine) throw new DemoError(403, 'github_forbidden');
       if (method === 'DELETE') { item.comments = item.comments.filter((y) => y !== old); return undefined; }
       if (method === 'PATCH') {
-        const next = { ...old, body: (body as { body: string }).body, is_edited: true, updated_at: new Date().toISOString() };
+        const { body: written } = body as { body: string };
+        const next = { ...old, body: written, body_html: html(written), is_edited: true, updated_at: new Date().toISOString() };
         item.comments = item.comments.map((y) => (y === old ? next : y));
         return next;
       }

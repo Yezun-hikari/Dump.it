@@ -1,10 +1,10 @@
 /** Every GraphQL document, so that they can be checked against the schema of GitHub. Fragments are not exported, they are no documents. */
 const REACTIONS = 'reactionGroups { content viewerHasReacted reactors { totalCount } }';
 const COMMENT = `fragment comment on IssueComment {
-  id url author { login } body createdAt updatedAt lastEditedAt viewerDidAuthor viewerCanUpdate viewerCanDelete ${REACTIONS}
+  id url author { login } body bodyHTML createdAt updatedAt lastEditedAt viewerDidAuthor viewerCanUpdate viewerCanDelete ${REACTIONS}
 }`;
 const COMMENTS = 'comments(last: 50, before: $cursor) { totalCount pageInfo { hasPreviousPage startCursor } nodes { ...comment } }';
-const SUBJECT = `id number title url body createdAt updatedAt locked viewerCanReact author { login }
+const SUBJECT = `id number title url body bodyHTML createdAt updatedAt locked viewerCanReact author { login }
   labels(first: 100) { nodes { name color description } } assignees(first: 100) { nodes { login } } ${REACTIONS} ${COMMENTS}`;
 
 /** Issues and pull requests have different types for `state`, hence the second name. */

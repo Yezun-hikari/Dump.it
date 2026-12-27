@@ -44,7 +44,7 @@ React 19 and plain CSS, without router, state or UI library. The same build runs
 - **Layers:** `Dialog`, `Popover` and `Menu` handle focus, Escape and the back button of Android. Own layers use `useLayer`.
 - **Drag and drop:** there is one context in the shell. `useDragKind('task', { accepts, overlay, onEnd, … })` registers a kind; draggables and droppables carry `DragData`. Sidebar rows are targets of the kinds `nav` and `project`, with the view key in `data.view`. The project tree itself only accepts projects; a task kind has to accept `nav` and `project`.
 - **CSS:** only the variables of `theme.css`, no fixed colours. The phone layout starts at 767px (`useIsMobile`), touch sizes at `pointer: coarse`.
-- **Security header:** no inline scripts and no `<style>` elements; the `style` prop is fine.
+- **Security header:** pictures only from the own server and from GitHub, no inline scripts and no `<style>` elements; the `style` prop is fine.
 - **Plain HTTP** is supported in home networks: no clipboard API, Web Locks or service worker there. Use `platform.copyText`.
 
 ## Development

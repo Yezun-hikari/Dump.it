@@ -21,7 +21,7 @@ const gqlError = (type: string, data: unknown = null) => json({ data, errors: [{
 const none = { nodes: [] };
 const group = (content: string, totalCount: number, viewerHasReacted = false) => ({ content, viewerHasReacted, reactors: { totalCount } });
 const comment = (id: string, more: object = {}) => ({
-  id, url: `https://github.com/c/${id}`, author: { login: 'bob' }, body: 'Hi', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', lastEditedAt: null,
+  id, url: `https://github.com/c/${id}`, author: { login: 'bob' }, body: 'Hi', bodyHTML: '<p>Hi</p>', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', lastEditedAt: null,
   viewerDidAuthor: false, viewerCanUpdate: true, viewerCanDelete: true, reactionGroups: [group('HEART', 2, true), group('EYES', 0)], ...more,
 });
 
@@ -52,7 +52,7 @@ async function fakeGithub() {
       if (query.includes('number title url closed')) return json({ data: { repository: { nameWithOwner: 'acme/home', issueOrPullRequest: issue.pr ? { __typename: 'PullRequest' } : { __typename: 'Issue', id: issue.id, number: issue.number, title: issue.title, url: 'https://github.com/acme/home/issues/7', closed: issue.closed } } } });
       if (query.includes('isDraft')) {
         return json({ data: { repository: { ...issue.repo, issueOrPullRequest: {
-          __typename: issue.pr ? 'PullRequest' : 'Issue', id: issue.id, number: issue.number, title: issue.title, url: 'https://github.com/acme/home/issues/7', body: 'Text', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-02T00:00:00Z',
+          __typename: issue.pr ? 'PullRequest' : 'Issue', id: issue.id, number: issue.number, title: issue.title, url: 'https://github.com/acme/home/issues/7', body: 'Text', bodyHTML: '<p>Text</p>', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-02T00:00:00Z',
           locked: false, viewerCanReact: true, author: null, labels: { nodes: [{ name: 'bug', color: 'ff0000', description: '' }] }, assignees: { nodes: [{ login: 'bob' }] }, reactionGroups: null,
           comments: { totalCount: 60, pageInfo: { hasPreviousPage: true, startCursor: 'abc=' }, nodes: [comment('C1'), comment('C2', { author: null, viewerDidAuthor: true, lastEditedAt: '2026-01-02T00:00:00Z' })] },
           ...(issue.pr ? { prState: 'MERGED', isDraft: false } : { state: issue.closed ? 'CLOSED' : 'OPEN', stateReason: issue.closed ? 'NOT_PLANNED' : null, viewerCanClose: true, viewerCanReopen: true, viewerCanLabel: true, viewerCanAssign: false }), ...issue.more,
@@ -87,7 +87,7 @@ it('is only for people who logged in', async () => {
   const { token } = (await ann.api('POST', '/auth/tokens', { name: 'x', scope: 'write' })).body;
   const routes = [
     ['GET', '/github'], ['DELETE', '/github'], ['POST', '/github/device'], ['POST', '/github/device/poll'], ['POST', '/github/token'], ['GET', '/github/repos'], ['PUT', '/github/repos'], ['GET', '/github/items'], ['POST', '/github/items'],
-    ['GET', ITEM], ['PATCH', ITEM], ['GET', `${ITEM}/comments`], ['POST', `${ITEM}/task`], ['GET', '/github/repos/acme/home'], ['GET', '/github/repos/acme/home/people'], ['POST', '/github/comments'], ['PATCH', '/github/comments/x'],
+    ['GET', ITEM], ['PATCH', ITEM], ['GET', `${ITEM}/comments`], ['POST', `${ITEM}/task`], ['GET', '/github/repos/acme/home'], ['GET', '/github/repos/acme/home/people'], ['POST', '/github/preview'], ['POST', '/github/comments'], ['PATCH', '/github/comments/x'],
     ['DELETE', '/github/comments/x'], ['POST', '/github/reactions'], ['GET', '/github/unread'], ['POST', '/github/unread/1/read'],
   ] as const;
   for (const [method, path] of routes) {
@@ -473,12 +473,13 @@ it('shows an issue and a pull request', async () => {
   const { hub, ann, connect } = await start();
   await connect();
   const { body } = await ann.api('GET', ITEM);
+  expect(hub.requests.at(-1)!.body.toString().match(/bodyHTML/g)).toHaveLength(3); // issue, pull request, comment
   expect(body).toEqual({
     id: 'I_1', repo: 'acme/home', number: 7, title: 'Broken door', url: 'https://github.com/acme/home/issues/7', is_pr: false, state: 'open', state_reason: null, is_draft: false, author: null,
-    labels: [{ name: 'bug', color: 'ff0000', description: null }], assignees: ['bob'], comment_count: 60, created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-02T00:00:00Z', body: 'Text', reactions: [], is_locked: false,
+    labels: [{ name: 'bug', color: 'ff0000', description: null }], assignees: ['bob'], comment_count: 60, created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-02T00:00:00Z', body: 'Text', body_html: '<p>Text</p>', reactions: [], is_locked: false,
     comments: [
-      { id: 'C1', url: 'https://github.com/c/C1', author: 'bob', body: 'Hi', created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', is_edited: false, is_mine: false, can_edit: false, can_delete: false, reactions: [{ content: 'HEART', count: 2, mine: true }] },
-      { id: 'C2', url: 'https://github.com/c/C2', author: null, body: 'Hi', created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', is_edited: true, is_mine: true, can_edit: true, can_delete: true, reactions: [{ content: 'HEART', count: 2, mine: true }] },
+      { id: 'C1', url: 'https://github.com/c/C1', author: 'bob', body: 'Hi', body_html: '<p>Hi</p>', created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', is_edited: false, is_mine: false, can_edit: false, can_delete: false, reactions: [{ content: 'HEART', count: 2, mine: true }] },
+      { id: 'C2', url: 'https://github.com/c/C2', author: null, body: 'Hi', body_html: '<p>Hi</p>', created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', is_edited: true, is_mine: true, can_edit: true, can_delete: true, reactions: [{ content: 'HEART', count: 2, mine: true }] },
     ],
     older_cursor: 'abc=', can: { comment: true, react: true, close: true, reopen: false, label: true, assign: false }, task_id: null,
   });
@@ -504,6 +505,32 @@ it('describes a repository and its people', async () => {
   expect(hub.requests.at(-1)!.body.toString()).toContain('mentionableUsers');
 });
 
+it('lets GitHub render a preview', async () => {
+  const { hub, ann, connect } = await start();
+  await connect();
+  const html = '<p dir="auto">Ä <strong>b</strong></p>\n<script>x</script>';
+  const answer = (body: string, status = 200) => { hub.routes['POST /markdown'] = () => ({ status, headers: { 'content-type': 'text/html;charset=utf-8' }, body }); };
+  const preview = (args: object) => ann.api('POST', '/github/preview', args);
+  answer(html);
+  hub.requests.length = 0;
+  expect(await preview({ text: 'Ä **b** #1', repo: 'acme/home' })).toEqual({ status: 200, body: { html } });
+  expect(await preview({ text: '**b**' })).toEqual({ status: 200, body: { html } });
+  expect(hub.requests.map((r) => JSON.parse(r.body.toString()))).toEqual([{ text: 'Ä **b** #1', mode: 'gfm', context: 'acme/home' }, { text: '**b**', mode: 'gfm' }]);
+  for (const bad of [{ text: '' }, {}, { text: 'x', repo: 'acme' }, { text: 'x', repo: '../user' }]) expect(await preview(bad)).toMatchObject(failed(400, 'invalid'));
+  expect(hub.requests).toHaveLength(2);
+  answer('');
+  expect((await preview({ text: ' ' })).body).toEqual({ html: '' });
+  answer('<html>', 502);
+  expect(await preview({ text: 'x' })).toMatchObject(failed(502, 'github_unavailable'));
+  hub.routes['POST /markdown'] = () => json({ message: 'Bad credentials' }, 401);
+  expect(await preview({ text: 'x' })).toMatchObject(failed(409, 'github_reconnect'));
+
+  // Everywhere else a page instead of JSON is still an error.
+  await connect();
+  hub.routes['POST /graphql'] = () => ({ headers: { 'content-type': 'text/html' }, body: html });
+  expect(await ann.api('GET', ITEM)).toMatchObject(failed(502, 'github_unavailable'));
+});
+
 it('changes only own comments', async () => {
   const { hub, ann, connect } = await start();
   await connect();
@@ -512,7 +539,7 @@ it('changes only own comments', async () => {
     const { query } = JSON.parse(req.body.toString());
     if (query.startsWith('query')) return node ? json({ data: { node } }) : gqlError('NOT_FOUND', { node: null });
     if (query.includes('addComment')) return json({ data: { addComment: { commentEdge: { node: comment('C3') } } } });
-    if (query.includes('updateIssueComment')) return json({ data: { updateIssueComment: { issueComment: comment('C3', { body: 'New' }) } } });
+    if (query.includes('updateIssueComment')) return json({ data: { updateIssueComment: { issueComment: comment('C3', { body: 'New', bodyHTML: '<p>New</p>' }) } } });
     if (query.includes('Reaction(')) return json({ data: { change: { reactionGroups: [group('ROCKET', 1, true), group('EYES', 0)] } } });
     return json({ data: { deleteIssueComment: { clientMutationId: null } } });
   };
@@ -527,7 +554,7 @@ it('changes only own comments', async () => {
   expect((await ann.api('DELETE', '/github/comments/a%22b')).status).toBe(400);
   expect(mutations()).toBe(0);
   node = { __typename: 'IssueComment', viewerDidAuthor: true };
-  expect(await ann.api('PATCH', '/github/comments/C3', { body: 'New' })).toMatchObject({ status: 200, body: { id: 'C3', body: 'New' } });
+  expect(await ann.api('PATCH', '/github/comments/C3', { body: 'New' })).toMatchObject({ status: 200, body: { id: 'C3', body: 'New', body_html: '<p>New</p>' } });
   expect((await ann.api('DELETE', '/github/comments/C3')).status).toBe(204);
   expect(await ann.api('POST', '/github/comments', { subject_id: 'I_1', body: 'Hi' })).toMatchObject({ status: 201, body: { id: 'C3' } });
   expect(await ann.api('POST', '/github/reactions', { subject_id: 'I_1', content: 'ROCKET', on: true })).toEqual({ status: 200, body: { reactions: [{ content: 'ROCKET', count: 1, mine: true }] } });

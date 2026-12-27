@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import {
   GITHUB_FILTERS, GITHUB_LIMITS, GITHUB_REACTIONS, GITHUB_REPO, type GithubComment, type GithubComments, type GithubDetail, type GithubFilter, type GithubItem,
-  type GithubItemPatch, type GithubItems, type GithubLabel, type GithubNewIssue, type GithubReaction, type GithubReactions, type GithubRepoDetail, type GithubUser, type ID,
+  type GithubItemPatch, type GithubItems, type GithubLabel, type GithubNewIssue, type GithubPreview, type GithubReaction, type GithubReactions, type GithubRepoDetail, type GithubUser, type ID,
 } from '@dumpit/shared';
 import { ApiError, invalid } from '../../errors.ts';
 import { body, bool, type IdParams, oneOf, query, str } from '../../http.ts';
@@ -78,12 +78,12 @@ async function search(hub: Hub, filter: string, text: string, page: number, adva
 interface Nodes<T> { nodes: T[] }
 interface ReactionGroup { content: GithubReaction; viewerHasReacted: boolean; reactors: { totalCount: number } }
 interface CommentNode {
-  id: string; url: string; author: { login: string } | null; body: string; createdAt: string; updatedAt: string; lastEditedAt: string | null;
+  id: string; url: string; author: { login: string } | null; body: string; bodyHTML: string; createdAt: string; updatedAt: string; lastEditedAt: string | null;
   viewerDidAuthor: boolean; viewerCanUpdate: boolean; viewerCanDelete: boolean; reactionGroups: ReactionGroup[] | null;
 }
 interface CommentPage extends Nodes<CommentNode> { totalCount: number; pageInfo: { hasPreviousPage: boolean; startCursor: string | null } }
 interface SubjectNode {
-  __typename: 'Issue' | 'PullRequest'; id: string; number: number; title: string; url: string; body: string; createdAt: string; updatedAt: string; locked: boolean; viewerCanReact: boolean;
+  __typename: 'Issue' | 'PullRequest'; id: string; number: number; title: string; url: string; body: string; bodyHTML: string; createdAt: string; updatedAt: string; locked: boolean; viewerCanReact: boolean;
   author: { login: string } | null; labels: Nodes<GithubLabel> | null; assignees: Nodes<{ login: string }>; reactionGroups: ReactionGroup[] | null; comments: CommentPage;
   state?: string; stateReason?: string | null; viewerCanClose?: boolean; viewerCanReopen?: boolean; viewerCanLabel?: boolean; viewerCanAssign?: boolean; prState?: string; isDraft?: boolean;
 }
@@ -91,7 +91,7 @@ interface SubjectNode {
 const reactionsOf = (groups: ReactionGroup[] | null): GithubReactions[] =>
   (groups ?? []).filter((g) => g.reactors.totalCount > 0 && Object.hasOwn(GITHUB_REACTIONS, g.content)).map((g) => ({ content: g.content, count: g.reactors.totalCount, mine: g.viewerHasReacted }));
 const commentOf = (c: CommentNode): GithubComment => ({
-  id: c.id, url: c.url, author: c.author?.login ?? null, body: c.body, created_at: c.createdAt, updated_at: c.updatedAt, is_edited: c.lastEditedAt !== null,
+  id: c.id, url: c.url, author: c.author?.login ?? null, body: c.body, body_html: c.bodyHTML, created_at: c.createdAt, updated_at: c.updatedAt, is_edited: c.lastEditedAt !== null,
   is_mine: c.viewerDidAuthor, can_edit: c.viewerDidAuthor && c.viewerCanUpdate, can_delete: c.viewerDidAuthor && c.viewerCanDelete, reactions: reactionsOf(c.reactionGroups),
 });
 const commentsOf = ({ nodes, pageInfo }: CommentPage): GithubComments => ({ comments: nodes.map(commentOf), older_cursor: pageInfo.hasPreviousPage ? pageInfo.startCursor : null });
@@ -105,7 +105,7 @@ async function readDetail(hub: Hub, user_id: ID, item: { owner: string; name: st
   return {
     id: s.id, repo: repo.nameWithOwner, number: s.number, title: s.title, url: s.url, is_pr, state, state_reason: reasonOf(s.stateReason), is_draft: Boolean(s.isDraft),
     author: s.author?.login ?? null, labels: (s.labels?.nodes ?? []).map(labelOf), assignees: s.assignees.nodes.map((a) => a.login), comment_count: s.comments.totalCount,
-    created_at: s.createdAt, updated_at: s.updatedAt, body: s.body, reactions: reactionsOf(s.reactionGroups), is_locked: s.locked, ...commentsOf(s.comments),
+    created_at: s.createdAt, updated_at: s.updatedAt, body: s.body, body_html: s.bodyHTML, reactions: reactionsOf(s.reactionGroups), is_locked: s.locked, ...commentsOf(s.comments),
     can: {
       comment: !repo.isArchived && (!s.locked || writer), react: s.viewerCanReact, close: state === 'open' && Boolean(s.viewerCanClose), reopen: state === 'closed' && Boolean(s.viewerCanReopen),
       label: Boolean(s.viewerCanLabel), assign: Boolean(s.viewerCanAssign),
@@ -226,6 +226,11 @@ export function itemRoutes(api: FastifyInstance): void {
     const q = query(req, 'q')?.slice(0, 100) ?? '';
     const { repository } = await graphql<{ repository: { users: Nodes<GithubUser> } }>(await connect(app, req.user.id), document, { ...repo, q });
     return { results: repository.users.nodes.map(({ login, name }) => ({ login, name: name || null })) };
+  });
+
+  api.post('/github/preview', { ...session, schema: body({ text }, { repo: { type: 'string', pattern: GITHUB_REPO.source } }) }, async (req) => {
+    const { text, repo } = req.body as GithubPreview;
+    return { html: await rest<string>(await connect(app, req.user.id), 'POST', 'markdown', { text, mode: 'gfm', context: repo }, true) };
   });
 
   // ---------- comments and reactions ----------
